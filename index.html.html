@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MacroTrack — Plan Fijo & Macros</title>
+
+  <!-- Metadatos PWA para instalación nativa en iOS y Android -->
+  <meta name="theme-color" content="#F4F7F4" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="apple-status-meta" />
+  <meta name="apple-mobile-web-app-title" content="MacroTrack" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- Icono SVG en línea para Favicon y Pantalla de Inicio -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='32' fill='%232D5A31'/%3E%3Cpath d='M70 24L32 72h28l-6 32 42-50H68l2-30z' fill='%23B2D8B9'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='32' fill='%232D5A31'/%3E%3Cpath d='M70 24L32 72h28l-6 32 42-50H68l2-30z' fill='%23B2D8B9'/%3E%3C/svg%3E" />
+
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            sage: {
+              bg: '#F4F7F4',
+              soft: '#EAF4EB',
+              border: '#E1EBE2',
+              pastel: '#B2D8B9',
+              mid: '#558B5B',
+              deep: '#2D5A31',
+              ink: '#233323',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html, body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    .safe-bottom {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="bg-[#EDF2ED] dark:bg-slate-950 text-[#233323] dark:text-slate-100 min-h-screen flex justify-center selection:bg-[#B2D8B9]/50">
+
+  <!-- Contenedor principal tipo app móvil -->
+  <div id="app-shell" class="w-full max-w-md min-h-screen bg-[#F4F7F4] dark:bg-slate-950 flex flex-col relative shadow-2xl sm:border-x sm:border-[#E1EBE2] dark:sm:border-slate-800/80">
+
+    <!-- Header superior fijo -->
+    <header class="sticky top-0 z-30 bg-[#F4F7F4]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-[#E1EBE2] dark:border-slate-800/80 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#558B5B] to-[#2D5A31] flex items-center justify-center shadow-md shadow-[#2D5A31]/20">
+          <svg class="w-5 h-5 text-[#E8F5E9]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight leading-none text-[#2D5A31] dark:text-emerald-400">MacroTrack</h1>
+          <p class="text-[11px] font-medium text-[#5A705D] dark:text-slate-400 mt-0.5">Plan Fijo Inteligente</p>
+        </div>
+      </div>
+
+      <!-- Botón cambio de tema (Claro Pastel / Oscuro) -->
+      <button id="theme-toggle-btn" aria-label="Cambiar tema" class="p-2.5 rounded-xl bg-white dark:bg-slate-800/80 border border-[#E1EBE2] dark:border-slate-700 text-[#2D5A31] dark:text-slate-300 hover:bg-[#EAF4EB] dark:hover:bg-slate-700 transition active:scale-95">
+        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-4 pt-4 pb-28 overflow-x-hidden">
+
+      <!-- =========================================================
+           VISTA 1: HOY (SEGUIMIENTO DIARIO CERO FRICCIÓN)
+      ========================================================= -->
+      <section id="view-today" class="space-y-4">
+        <!-- Cabecera de fecha y badge de excepciones -->
+        <div class="flex items-center justify-between bg-white dark:bg-slate-900 border border-[#E1EBE2] dark:border-slate-800 rounded-2xl px-4 py-3 shadow-sm">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-[#5A705D] dark:text-slate-400">Monitoreo Diario</p>
+            <h2 id="today-date-label" class="text-sm font-extrabold capitalize text-[#233323] dark:text-white mt-0.5">Hoy</h2>
+          </div>
+          <span id="today-exception-badge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+            Ajustado hoy
+          </span>
+        </div>
+
+        <!-- Dashboard compacto: Anillo de Calorías + 4 Barras de Macros -->
+        <div class="bg-white dark:bg-slate-900 border border-[#E1EBE2] dark:border-slate-800 rounded-3xl p-4 shadow-sm">
+          <div class="flex items-center gap-4">
+            <!-- Anillo SVG de Calorías -->
+            <div class="relative w-28 h-28 flex-shrink-0 flex items-center justify-center">
+              <svg class="w-full h-full" viewBox="0 0 120 120">
+                <circle cx="60" cy="60" r="50" fill="none" stroke-width="10" class="stroke-[#E8F0E9] dark:stroke-slate-800" />
+                <circle id="cal-ring-progress" cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke-linecap="round" class="progress-ring-circle stroke-[#558B5B] dark:stroke-emerald-500" stroke-dasharray="314.159" stroke-dashoffset="314.159" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="cal-consumed-val" class="text-xl font-extrabold tracking-tight leading-none text-[#2D5A31] dark:text-white">0</span>
+                <span class="text-[10px] font-semibold text-[#5A705D] dark:text-slate-400 mt-1">de <span id="cal-goal-val">1900</span></span>
+                <span class="text-[9px] font-bold uppercase text-[#558B5B] dark:text-emerald-400">kcal</span>
+              </div>
+            </div>
+
+            <!-- 4 Barras de Macros (Proteína, Carbos, Grasas, Fibra) -->
+            <div class="flex-1 grid grid-cols-2 gap-x-3 gap-y-2.5">
+              <!-- Proteína -->
+              <div>
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="font-bold text-blue-600 dark:text-blue-400">Proteína</span>
+                  <span class="font-bold text-[#233323] dark:text-slate-200"><span id="val-proteina">0</span>/<span id="goal-proteina">140</span>g</span>
+                </div>
+                <div class="w-full h-2 bg-[#EAF0EA] dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="bar-proteina" class="h-full bg-blue-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Carbos -->
+              <div>
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="font-bold text-amber-600 dark:text-amber-400">Carbos</span>
+                  <span class="font-bold text-[#233323] dark:text-slate-200"><span id="val-carbos">0</span>/<span id="goal-carbos">200</span>g</span>
+                </div>
+                <div class="w-full h-2 bg-[#EAF0EA] dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="bar-carbos" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Grasas -->
+              <div>
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="font-bold text-rose-600 dark:text-rose-400">Grasas</span>
+                  <span class="font-bold text-[#233323] dark:text-slate-200"><span id="val-grasas">0</span>/<span id="goal-grasas">60</span>g</span>
+                </div>
+                <div class="w-full h-2 bg-[#EAF0EA] dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="bar-grasas" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Fibra -->
+              <div>
+                <div class="flex items-center justify-between text-[11px] mb-1">
+                  <span class="font-bold text-[#2D5A31] dark:text-emerald-400">Fibra</span>
+                  <span class="font-bold text-[#233323] dark:text-slate-200"><span id="val-fibra">0</span>/<span id="goal-fibra">30</span>g</span>
+                </div>
+                <div class="w-full h-2 bg-[#EAF0EA] dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="bar-fibra" class="h-full bg-[#558B5B] dark:bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjetas de Comidas del Día -->
+        <div id="meals-container" class="space-y-3">
+          <!-- Renderizado dinámicamente -->
+        </div>
+
+        <!-- Botón Reiniciar Comidas de Hoy -->
+        <button id="btn-reset-today" class="w-full py-3.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-700 dark:text-rose-400 text-xs font-bold transition active:scale-[0.98]">
+          ⚠ Reiniciar comidas de hoy
+        </button>
+      </section>
+
+      <!-- =========================================================
+           VISTA 2: PLAN FIJO (CONFIGURACIÓN Y PERSONALIZACIÓN)
+      ========================================================= -->
+      <section id="view-plan" class="hidden space-y-4">
+        <div>
+          <h2 class="text-xl font-extrabold tracking-tight text-[#2D5A31] dark:text-white">Plan Fijo Diario</h2>
+          <p class="text-xs text-[#5A705D] dark:text-slate-400 mt-0.5">Se guarda como tu plantilla permanente para todos los días.</p>
+        </div>
+
+        <!-- Paso 1: Requerimientos Diarios y Número de Platos -->
+        <div class="bg-white dark:bg-slate-900 border border-[#E1EBE2] dark:border-slate-800 rounded-3xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-[#2D5A31] dark:text-emerald-400">1. Metas Totales del Día</h3>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-[#EAF4EB] dark:bg-emerald-500/15 text-[#2D5A31] dark:text-emerald-300">
+              <span id="plan-calc-kcal">1900</span> kcal
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-blue-600 dark:text-blue-400 mb-1">Proteína (g)</label>
+              <input type="number" id="plan-proteina" min="0" max="1000" value="140" class="w-full px-3 py-2.5 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-[#558B5B]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-amber-600 dark:text-amber-400 mb-1">Carbos (g)</label>
+              <input type="number" id="plan-carbos" min="0" max="1000" value="200" class="w-full px-3 py-2.5 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-[#558B5B]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-rose-600 dark:text-rose-400 mb-1">Grasas (g)</label>
+              <input type="number" id="plan-grasas" min="0" max="500" value="60" class="w-full px-3 py-2.5 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-[#558B5B]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-[#2D5A31] dark:text-emerald-400 mb-1">Fibra (g)</label>
+              <input type="number" id="plan-fibra" min="0" max="200" value="30" class="w-full px-3 py-2.5 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-[#558B5B]" />
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-[#E1EBE2] dark:border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-[#233323] dark:text-slate-200">Número de comidas al día (1 a 10)</label>
+              <span id="plan-num-meals-label" class="text-sm font-extrabold text-[#2D5A31] dark:text-emerald-400">4 platos</span>
+            </div>
+            <input type="range" id="plan-num-meals" min="1" max="10" value="4" class="w-full accent-[#558B5B] cursor-pointer" />
+          </div>
+
+          <!-- Nombres editables de los platos -->
+          <div>
+            <p class="text-xs font-bold text-[#5A705D] dark:text-slate-400 mb-2">Nombres de tus platos (editables):</p>
+            <div id="plan-meal-names-container" class="grid grid-cols-2 gap-2">
+              <!-- Renderizado dinámicamente -->
+            </div>
+          </div>
+
+          <button id="btn-calc-distribution" class="w-full py-3.5 rounded-2xl bg-[#558B5B] hover:bg-[#437048] text-white font-bold text-sm shadow-lg shadow-[#2D5A31]/20 transition active:scale-[0.98]">
+            Calcular Distribución
+          </button>
+        </div>
+
+        <!-- Paso 2: Editor Interactivo de Personalización Manual (Bloqueo por plato/macro) -->
+        <div id="manual-override-section" class="hidden bg-white dark:bg-slate-900 border-2 border-[#B2D8B9] dark:border-emerald-700/60 rounded-3xl p-4 shadow-sm space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-[#2D5A31] dark:text-emerald-400">2. Personalización Manual por Plato</h3>
+              <p class="text-[11px] text-[#5A705D] dark:text-slate-400 mt-0.5">Edita cualquier macro para fijarlo (🔒). El resto se repartirá equitativamente entre los platos libres.</p>
+            </div>
+            <button id="btn-reset-equal-draft" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl bg-[#EAF4EB] dark:bg-slate-800 text-[#2D5A31] dark:text-emerald-400 hover:bg-[#D5E8D8] transition flex-shrink-0">
+              Equitativo
+            </button>
+          </div>
+
+          <!-- Mensaje de validación si excede el total -->
+          <div id="override-validation-msg" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-bold">
+          </div>
+
+          <!-- Lista de platos en borrador -->
+          <div id="override-meals-list" class="space-y-3">
+            <!-- Renderizado dinámicamente -->
+          </div>
+
+          <button id="btn-save-permanent-plan" class="w-full py-3.5 rounded-2xl bg-[#2D5A31] hover:bg-[#234726] dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-extrabold text-sm shadow-lg shadow-[#2D5A31]/25 transition active:scale-[0.98]">
+            Guardar Plan Fijo Diario
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           VISTA 3: CALENDARIO (HISTORIAL DIARIO COMPLETO)
+      ========================================================= -->
+      <section id="view-calendar" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-extrabold tracking-tight text-[#2D5A31] dark:text-white">Calendario</h2>
+            <p class="text-xs text-[#5A705D] dark:text-slate-400 mt-0.5">Historial completo de comidas y macros</p>
+          </div>
+          <button id="btn-cal-today" class="px-3 py-1.5 rounded-xl bg-[#EAF4EB] dark:bg-emerald-500/15 text-[#2D5A31] dark:text-emerald-300 text-xs font-bold hover:bg-[#D5E8D8] transition active:scale-95">
+            Hoy
+          </button>
+        </div>
+
+        <!-- Estadísticas rápidas del mes -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-white dark:bg-slate-900 border border-[#E1EBE2] dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+            <p class="text-[10px] font-bold uppercase text-[#5A705D] dark:text-slate-400">Días Registrados</p>
+            <p class="text-xl font-extrabold text-[#2D5A31] dark:text-emerald-400 mt-0.5"><span id="cal-stat-days">0</span> <span class="text-[11px] font-semibold text-[#5A705D]">este mes</span></p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-[#E1EBE2] dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+            <p class="text-[10px] font-bold uppercase text-[#5A705D] dark:text-slate-400">Racha Actual</p>
+            <p class="text-xl font-extrabold text-amber-600 dark:text-amber-400 mt-0.5"><span id="cal-stat-streak">0</span> <span class="text-[11px] font-semibold text-[#5A705D]">días 🔥</span></p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-[#E1EBE2] dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+            <p class="text-[10px] font-bold uppercase text-[#5A705D] dark:text-slate-400">Promedio Kcal</p>
+            <p class="text-xl font-extrabold text-[#233323] dark:text-white mt-0.5"><span id="cal-stat-avg-kcal">0</span> <span class="text-[11px] font-semibold text-[#5A705D]">kcal/día</span></p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-[#E1EBE2] dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+            <p class="text-[10px] font-bold uppercase text-[#5A705D] dark:text-slate-400">Promedio Prot</p>
+            <p class="text-xl font-extrabold text-blue-600 dark:text-blue-400 mt-0.5"><span id="cal-stat-avg-prot">0</span> <span class="text-[11px] font-semibold text-[#5A705D]">g/día</span></p>
+          </div>
+        </div>
+
+        <!-- Calendario Mensual Interactivo -->
+        <div class="bg-white dark:bg-slate-900 border border-[#E1EBE2] dark:border-slate-800 rounded-3xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <button id="btn-cal-prev" aria-label="Mes anterior" class="p-2 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 text-[#2D5A31] dark:text-slate-300 hover:bg-[#EAF4EB] transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <h3 id="cal-month-title" class="text-sm font-extrabold capitalize text-[#233323] dark:text-white">Mes Año</h3>
+            <button id="btn-cal-next" aria-label="Mes siguiente" class="p-2 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 text-[#2D5A31] dark:text-slate-300 hover:bg-[#EAF4EB] transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Encabezado días de la semana -->
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-[#5A705D] dark:text-slate-400 mb-1.5">
+            <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+          </div>
+
+          <!-- Cuadrícula de días -->
+          <div id="cal-days-grid" class="grid grid-cols-7 gap-1.5">
+            <!-- Renderizado dinámicamente -->
+          </div>
+
+          <!-- Leyenda -->
+          <div class="flex items-center justify-center gap-4 mt-3.5 pt-3 border-t border-[#E1EBE2] dark:border-slate-800 text-[10px] font-semibold text-[#5A705D] dark:text-slate-400">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#2D5A31] dark:bg-emerald-500"></span> Completo</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Parcial</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#E1EBE2] dark:bg-slate-700"></span> Sin datos</span>
+          </div>
+        </div>
+
+        <!-- Detalle del día seleccionado -->
+        <div id="cal-day-detail" class="bg-white dark:bg-slate-900 border border-[#E1EBE2] dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-3">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Barra de Navegación Inferior Fija (3 Pestañas) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-lg border-t border-[#E1EBE2] dark:border-slate-800 px-3 pt-2 safe-bottom">
+      <div class="grid grid-cols-3 gap-1">
+        <button data-tab="today" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[#2D5A31] dark:text-emerald-400 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span class="text-[11px] font-bold mt-1">Hoy</span>
+        </button>
+
+        <button data-tab="calendar" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[#5A705D] dark:text-slate-400 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span class="text-[11px] font-bold mt-1">Calendario</span>
+        </button>
+
+        <button data-tab="plan" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[#5A705D] dark:text-slate-400 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+          <span class="text-[11px] font-bold mt-1">Plan Fijo</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- =========================================================
+         MODAL 1: PREGUNTA ANTES DE DIVIDIR EQUITATIVAMENTE
+    ========================================================= -->
+    <div id="modal-ask-override" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-[#E1EBE2] dark:border-slate-800 p-5 shadow-2xl space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-[#EAF4EB] dark:bg-emerald-500/15 text-[#2D5A31] dark:text-emerald-400 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-extrabold text-[#233323] dark:text-white">¿Deseas modificar algún plato manualmente antes de repartir el resto equitativamente?</h3>
+          <p class="text-xs text-[#5A705D] dark:text-slate-400 mt-1.5">Puedes fijar gramos específicos en cualquier comida y la app recalculará automáticamente el resto. Esta distribución se guardará para todos los días.</p>
+        </div>
+        <div class="space-y-2.5 pt-1">
+          <button id="btn-choice-customize" class="w-full py-3.5 rounded-2xl bg-[#558B5B] hover:bg-[#437048] text-white font-bold text-sm shadow-md transition active:scale-[0.98]">
+            Sí, personalizar platos
+          </button>
+          <button id="btn-choice-equal" class="w-full py-3.5 rounded-2xl bg-[#EAF4EB] dark:bg-slate-800 hover:bg-[#D5E8D8] dark:hover:bg-slate-700 text-[#2D5A31] dark:text-emerald-300 font-bold text-sm transition active:scale-[0.98]">
+            No, repartir todo equitativamente
+          </button>
+          <button id="btn-choice-cancel" class="w-full py-2.5 rounded-xl text-xs font-bold text-[#5A705D] dark:text-slate-400">
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 2: EXCEPCIÓN / EDITAR PLATO DE HOY
+    ========================================================= -->
+    <div id="modal-edit-meal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-[#E1EBE2] dark:border-slate-800 p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 id="edit-meal-title" class="text-base font-extrabold text-[#233323] dark:text-white">Editar Plato</h3>
+            <p class="text-[11px] text-[#5A705D] dark:text-slate-400">Solo aplica para hoy (no modifica tu Plan Fijo)</p>
+          </div>
+          <button id="close-edit-meal" class="p-2 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 text-[#5A705D]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-blue-600 dark:text-blue-400 mb-1">Proteína (g)</label>
+            <input type="number" id="edit-proteina" min="0" max="500" class="w-full px-3 py-2.5 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-[#558B5B]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-amber-600 dark:text-amber-400 mb-1">Carbos (g)</label>
+            <input type="number" id="edit-carbos" min="0" max="500" class="w-full px-3 py-2.5 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-[#558B5B]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-rose-600 dark:text-rose-400 mb-1">Grasas (g)</label>
+            <input type="number" id="edit-grasas" min="0" max="300" class="w-full px-3 py-2.5 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-[#558B5B]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#2D5A31] dark:text-emerald-400 mb-1">Fibra (g)</label>
+            <input type="number" id="edit-fibra" min="0" max="150" class="w-full px-3 py-2.5 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-[#558B5B]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2.5 pt-1">
+          <button id="btn-edit-mark-ingested" class="w-full py-3.5 rounded-2xl bg-[#558B5B] hover:bg-[#437048] text-white font-bold text-sm shadow-md transition active:scale-[0.98]">
+            ✓ Registrar como Ingerido
+          </button>
+          <button id="btn-edit-save-exception" class="w-full py-3 rounded-2xl bg-[#EAF4EB] dark:bg-slate-800 text-[#2D5A31] dark:text-emerald-300 font-bold text-xs transition active:scale-[0.98]">
+            Guardar solo como meta de hoy (sin marcar ingerido)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 3: AJUSTE POR DESVIACIÓN (PORT DE AjusteMacrosDialog)
+    ========================================================= -->
+    <div id="modal-deviation" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-[#E1EBE2] dark:border-slate-800 p-5 shadow-2xl space-y-4">
+        <div>
+          <h3 id="dev-title" class="text-base font-extrabold text-[#2D5A31] dark:text-emerald-400">Ajuste por Desviación</h3>
+          <p class="text-xs text-[#5A705D] dark:text-slate-400 mt-0.5">¡Has tenido una variación en tus macros planeados!</p>
+        </div>
+
+        <!-- Caja de diferencias detectadas -->
+        <div id="dev-diff-box" class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-bold space-y-1">
+          <!-- Renderizado dinámicamente -->
+        </div>
+
+        <!-- Opciones Radio -->
+        <div class="space-y-2.5">
+          <p class="text-xs font-bold text-[#233323] dark:text-slate-200">¿Qué deseas hacer con esta diferencia?</p>
+
+          <label class="flex items-start gap-3 p-3.5 rounded-2xl border border-[#E1EBE2] dark:border-slate-700 bg-[#F4F7F4] dark:bg-slate-800/70 cursor-pointer">
+            <input type="radio" name="dev-mode" value="omitir" checked class="mt-0.5 accent-[#558B5B]" />
+            <div>
+              <span id="dev-omit-label" class="block text-xs font-bold text-[#233323] dark:text-white">Omitir por hoy (Ignorar desfase)</span>
+              <span class="block text-[11px] text-[#5A705D] dark:text-slate-400 mt-0.5">Registra lo comido y deja intactos los demás platos.</span>
+            </div>
+          </label>
+
+          <label id="dev-auto-wrapper" class="flex items-start gap-3 p-3.5 rounded-2xl border border-[#E1EBE2] dark:border-slate-700 bg-[#F4F7F4] dark:bg-slate-800/70 cursor-pointer">
+            <input type="radio" name="dev-mode" value="auto" id="dev-radio-auto" class="mt-0.5 accent-[#558B5B]" />
+            <div>
+              <span class="block text-xs font-bold text-[#233323] dark:text-white">Distribuir equitativamente en las comidas restantes</span>
+              <span class="block text-[11px] text-[#5A705D] dark:text-slate-400 mt-0.5">Compensa el desfase en los platos pendientes de hoy.</span>
+            </div>
+          </label>
+        </div>
+
+        <button id="btn-apply-deviation" class="w-full py-3.5 rounded-2xl bg-[#558B5B] hover:bg-[#437048] text-white font-bold text-sm shadow-md transition active:scale-[0.98]">
+          Aplicar Ajuste
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL 5: ASISTENTE IA ARMADOR DE PLATOS (GEMINI API)
+    ========================================================= -->
+    <div id="modal-ai-builder" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-md max-h-[92vh] bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-[#E1EBE2] dark:border-slate-800 shadow-2xl flex flex-col overflow-hidden">
+        <!-- Cabecera fija del modal -->
+        <div class="px-5 py-4 border-b border-[#E1EBE2] dark:border-slate-800 flex items-center justify-between bg-[#F4F7F4] dark:bg-slate-900">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#558B5B] to-[#2D5A31] flex items-center justify-center text-white shadow-sm">
+              <span class="text-base">✨</span>
+            </div>
+            <div>
+              <h3 id="ai-modal-title" class="text-sm font-extrabold text-[#233323] dark:text-white">Armar plato con IA</h3>
+              <p class="text-[11px] text-[#5A705D] dark:text-slate-400">Calcula gramos exactos según tus macros</p>
+            </div>
+          </div>
+          <button id="close-ai-modal" class="p-2 rounded-xl bg-white dark:bg-slate-800 border border-[#E1EBE2] dark:border-slate-700 text-[#5A705D]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Cuerpo desplazable -->
+        <div class="flex-1 overflow-y-auto p-5 space-y-4 no-scrollbar">
+          <!-- Objetivo exacto de esta comida -->
+          <div class="p-3 rounded-2xl bg-[#EAF4EB] dark:bg-emerald-950/40 border border-[#C9E2CD] dark:border-emerald-800/50">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-extrabold text-[#2D5A31] dark:text-emerald-300 uppercase tracking-wide">Objetivo de este plato</span>
+              <span id="ai-target-kcal" class="text-xs font-extrabold text-[#2D5A31] dark:text-emerald-400">0 kcal</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-center">
+              <div class="bg-white/80 dark:bg-slate-900/70 rounded-xl py-1.5">
+                <span class="block text-[9px] font-bold text-blue-600 dark:text-blue-400">Prot</span>
+                <span id="ai-target-proteina" class="text-xs font-extrabold">0g</span>
+              </div>
+              <div class="bg-white/80 dark:bg-slate-900/70 rounded-xl py-1.5">
+                <span class="block text-[9px] font-bold text-amber-600 dark:text-amber-400">Carbs</span>
+                <span id="ai-target-carbos" class="text-xs font-extrabold">0g</span>
+              </div>
+              <div class="bg-white/80 dark:bg-slate-900/70 rounded-xl py-1.5">
+                <span class="block text-[9px] font-bold text-rose-600 dark:text-rose-400">Grasas</span>
+                <span id="ai-target-grasas" class="text-xs font-extrabold">0g</span>
+              </div>
+              <div class="bg-white/80 dark:bg-slate-900/70 rounded-xl py-1.5">
+                <span class="block text-[9px] font-bold text-[#2D5A31] dark:text-emerald-400">Fibra</span>
+                <span id="ai-target-fibra" class="text-xs font-extrabold">0g</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Input de alimentos disponibles -->
+          <div class="space-y-2.5">
+            <label for="ai-ingredients-input" class="block text-xs font-bold text-[#233323] dark:text-slate-200">
+              ¿Qué alimentos vas a ingerir o tienes disponibles?
+            </label>
+            <textarea id="ai-ingredients-input" rows="2" placeholder="Ej: pechuga de pollo, arroz blanco y brócoli..." class="w-full px-3.5 py-2.5 rounded-2xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#558B5B] resize-none"></textarea>
+
+            <!-- Switch permitir sugerencias extra -->
+            <label class="flex items-center gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="ai-allow-suggest" checked class="w-4 h-4 rounded accent-[#558B5B]" />
+              <span class="text-[11px] font-semibold text-[#5A705D] dark:text-slate-300">Permitir a la IA sugerir ingredientes extra si faltan macros</span>
+            </label>
+
+            <button id="btn-ai-generate" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#558B5B] to-[#2D5A31] hover:opacity-95 text-white font-bold text-xs shadow-md transition active:scale-[0.98] flex items-center justify-center gap-2">
+              <span>✨ Calcular cantidades exactas</span>
+            </button>
+          </div>
+
+          <!-- Estado de carga -->
+          <div id="ai-loading-box" class="hidden py-6 text-center space-y-2.5">
+            <div class="w-9 h-9 border-4 border-[#B2D8B9] border-t-[#2D5A31] rounded-full animate-spin mx-auto"></div>
+            <p class="text-xs font-bold text-[#2D5A31] dark:text-emerald-400">Armando tu plato exacto con Gemini...</p>
+          </div>
+
+          <!-- Mensaje de error elegante -->
+          <div id="ai-error-box" class="hidden p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-semibold"></div>
+
+          <!-- Resultado generado por la IA -->
+          <div id="ai-result-container" class="hidden space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-extrabold uppercase tracking-wide text-[#2D5A31] dark:text-emerald-400">Tu Plato Armado</h4>
+              <span id="ai-res-kcal" class="text-xs font-extrabold text-[#558B5B] dark:text-emerald-300">0 kcal</span>
+            </div>
+
+            <!-- Lista de ingredientes con gramos y medidas caseras -->
+            <div id="ai-ingredients-list" class="space-y-2"></div>
+
+            <!-- Comparativa Totales del Plato vs Objetivo -->
+            <div class="p-3 rounded-2xl bg-[#F4F7F4] dark:bg-slate-800/80 border border-[#E1EBE2] dark:border-slate-700">
+              <p class="text-[10px] font-bold uppercase text-[#5A705D] dark:text-slate-400 mb-2">Total del Plato vs Objetivo</p>
+              <div id="ai-comparison-grid" class="grid grid-cols-4 gap-1.5 text-center text-[11px]"></div>
+            </div>
+
+            <!-- Nota práctica de la IA -->
+            <div id="ai-note-box" class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-[11px] font-medium text-amber-900 dark:text-amber-200"></div>
+
+            <!-- Refinamiento rápido manteniendo contexto -->
+            <div class="pt-2 border-t border-[#E1EBE2] dark:border-slate-800 space-y-2">
+              <label for="ai-refine-input" class="block text-[11px] font-bold text-[#5A705D] dark:text-slate-300">¿Quieres ajustar algo? (mantiene el plato actual)</label>
+              <div class="flex gap-2">
+                <input type="text" id="ai-refine-input" placeholder="Ej: No tengo aguacate, usa aceite de oliva..." class="flex-1 px-3 py-2 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-[#558B5B]" />
+                <button id="btn-ai-refine" class="px-3.5 py-2 rounded-xl bg-[#EAF4EB] dark:bg-slate-700 text-[#2D5A31] dark:text-emerald-300 text-xs font-bold hover:bg-[#D5E8D8] transition active:scale-95">
+                  Ajustar
+                </button>
+              </div>
+            </div>
+
+            <!-- Acciones finales sobre el plato generado -->
+            <div class="grid grid-cols-1 gap-2 pt-1">
+              <button id="btn-ai-apply-ingest" class="w-full py-3.5 rounded-2xl bg-[#2D5A31] hover:bg-[#234726] dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-extrabold text-xs shadow-md transition active:scale-[0.98]">
+                ✓ Marcar comida como ingerida con estos macros
+              </button>
+              <button id="btn-ai-save-recipe" class="w-full py-2.5 rounded-2xl bg-[#EAF4EB] dark:bg-slate-800 text-[#2D5A31] dark:text-emerald-300 font-bold text-xs transition active:scale-[0.98]">
+                Guardar receta en esta comida
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast de notificaciones -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#2D5A31] dark:bg-emerald-500 text-white text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-[-8px]">
+      Mensaje
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LÓGICA DE LA APLICACIÓN (PLANTILLA FIJA, DESVIACIONES, PWA)
+  ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------
+         1. MANIFIESTO PWA DINÁMICO (INSTALACIÓN STANDALONE)
+      ------------------------------------------------------- */
+      (function injectManifest() {
+        try {
+          const manifest = {
+            name: 'MacroTrack — Fitness & Macros',
+            short_name: 'MacroTrack',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#F4F7F4',
+            theme_color: '#2D5A31',
+            icons: [
+              {
+                src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%232D5A31'/%3E%3Cpath d='M105 36L48 108h42l-9 48 63-75h-42l3-45z' fill='%23B2D8B9'/%3E%3C/svg%3E",
+                sizes: '192x192',
+                type: 'image/svg+xml',
+              },
+            ],
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+          const link = document.createElement('link');
+          link.rel = 'manifest';
+          link.href = URL.createObjectURL(blob);
+          document.head.appendChild(link);
+        } catch (e) {}
+      })();
+
+      /* -------------------------------------------------------
+         2. CONSTANTES Y UTILIDADES
+      ------------------------------------------------------- */
+      const MACROS = ['proteina', 'carbos', 'grasas', 'fibra'];
+      const MACRO_LABELS = {
+        proteina: 'Proteína',
+        carbos: 'Carbos',
+        grasas: 'Grasas',
+        fibra: 'Fibra',
+      };
+      const DEFAULT_MEAL_NAMES = [
+        'Desayuno', 'Almuerzo', 'Merienda', 'Cena',
+        'Snack 1', 'Snack 2', 'Pre-entreno', 'Post-entreno', 'Comida 9', 'Comida 10',
+      ];
+
+      const STORAGE_KEYS = {
+        BASE_PLAN: 'macrotrack_base_plan_v2',
+        DAILY_LOGS: 'macrotrack_daily_logs_v2',
+        THEME: 'macrotrack_theme_v2',
+      };
+
+      function calcKcal(m) {
+        return Math.round((Number(m.proteina) || 0) * 4 + (Number(m.carbos) || 0) * 4 + (Number(m.grasas) || 0) * 9);
+      }
+
+      function getLocalDateStr(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function shiftDate(dateStr, days) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + days);
+        return getLocalDateStr(dt);
+      }
+
+      function formatLongDate(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+      }
+
+      function deepClone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-[-8px]');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-[-8px]');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2300);
+      }
+
+      /* -------------------------------------------------------
+         3. DISTRIBUCIÓN EQUITATIVA EXACTA (CON RESIDUOS)
+      ------------------------------------------------------- */
+      function buildEqualMeals(totals, mealNames) {
+        const n = mealNames.length;
+        const meals = mealNames.map((name, idx) => ({
+          id: `meal_${idx + 1}`,
+          name,
+          macros: { proteina: 0, carbos: 0, grasas: 0, fibra: 0 },
+          locked: { proteina: false, carbos: false, grasas: false, fibra: false },
+        }));
+
+        MACROS.forEach((macro) => {
+          const total = Math.max(0, Math.round(Number(totals[macro]) || 0));
+          const base = Math.floor(total / n);
+          const rem = total % n;
+          meals.forEach((meal, i) => {
+            meal.macros[macro] = base + (i < rem ? 1 : 0);
+          });
+        });
+        return meals;
+      }
+
+      function redistributeUnlocked(totals, meals, macro) {
+        const total = Math.max(0, Math.round(Number(totals[macro]) || 0));
+        const lockedMeals = meals.filter((m) => m.locked[macro]);
+        const unlockedMeals = meals.filter((m) => !m.locked[macro]);
+
+        const lockedSum = lockedMeals.reduce((s, m) => s + (Math.max(0, Math.round(Number(m.macros[macro]) || 0))), 0);
+        if (lockedSum > total) {
+          return { ok: false, error: `La suma fija de ${MACRO_LABELS[macro]} (${lockedSum}g) supera tu meta diaria (${total}g).` };
+        }
+
+        const remaining = total - lockedSum;
+        if (unlockedMeals.length > 0) {
+          const base = Math.floor(remaining / unlockedMeals.length);
+          const rem = remaining % unlockedMeals.length;
+          unlockedMeals.forEach((meal, i) => {
+            meal.macros[macro] = base + (i < rem ? 1 : 0);
+          });
+        }
+        return { ok: true, remaining, unlockedCount: unlockedMeals.length };
+      }
+
+      /* -------------------------------------------------------
+         4. ESTADO GLOBAL Y PERSISTENCIA EN LOCALSTORAGE
+      ------------------------------------------------------- */
+      const DEFAULT_TOTALS = { proteina: 140, carbos: 200, grasas: 60, fibra: 30 };
+
+      function loadBasePlan() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.BASE_PLAN);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {
+          totals: deepClone(DEFAULT_TOTALS),
+          meals: buildEqualMeals(DEFAULT_TOTALS, DEFAULT_MEAL_NAMES.slice(0, 4)),
+        };
+      }
+
+      function loadDailyLogs() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.DAILY_LOGS);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return {};
+      }
+
+      let state = {
+        activeTab: 'today',
+        todayStr: getLocalDateStr(),
+        macrosBaseOriginales: loadBasePlan(),
+        dailyLogs: loadDailyLogs(),
+        // Borrador temporal para el editor manual en "Plan Fijo"
+        draftPlan: null,
+        // Contexto para modales de edición y desviación
+        editingMealId: null,
+        pendingDeviation: null,
+        // Contexto para Calendario
+        calYear: new Date().getFullYear(),
+        calMonth: new Date().getMonth(),
+        selectedCalDate: getLocalDateStr(),
+        // Contexto para Asistente IA
+        aiMealId: null,
+        aiCurrentResult: null,
+        aiLastPromptIngredients: '',
+      };
+
+      function saveBasePlan() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.BASE_PLAN, JSON.stringify(state.macrosBaseOriginales));
+        } catch (e) {}
+      }
+
+      function saveDailyLogs() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.DAILY_LOGS, JSON.stringify(state.dailyLogs));
+        } catch (e) {}
+      }
+
+      /* -------------------------------------------------------
+         5. TEMA CLARO / OSCURO
+      ------------------------------------------------------- */
+      function applyTheme(isDark) {
+        document.documentElement.classList.toggle('dark', isDark);
+        const themeMeta = document.getElementById('theme-color-meta');
+        const appleMeta = document.getElementById('apple-status-meta');
+        if (themeMeta) themeMeta.setAttribute('content', isDark ? '#020617' : '#F4F7F4');
+        if (appleMeta) appleMeta.setAttribute('content', isDark ? 'black-translucent' : 'default');
+      }
+
+      function initTheme() {
+        let isDark = false;
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+          if (saved === 'dark') isDark = true;
+          else if (saved === 'light') isDark = false;
+          else isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+        applyTheme(isDark);
+      }
+
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        applyTheme(nextDark);
+        try {
+          localStorage.setItem(STORAGE_KEYS.THEME, nextDark ? 'dark' : 'light');
+        } catch (e) {}
+      });
+
+      /* -------------------------------------------------------
+         6. INICIALIZACIÓN DEL DÍA ACTUAL Y NAVEGACIÓN
+      ------------------------------------------------------- */
+      function buildDayFromBase(basePlan) {
+        return {
+          totals: deepClone(basePlan.totals),
+          meals: basePlan.meals.map((m) => ({
+            id: m.id,
+            name: m.name,
+            macros: deepClone(m.macros),
+            isBaseCustom: MACROS.some((k) => Boolean(m.locked && m.locked[k])),
+            completed: false,
+            actual: null,
+            adjustedToday: false,
+            exceptionToday: false,
+            adjustmentHistory: {},
+            aiPlan: null,
+            aiPromptText: '',
+          })),
+        };
+      }
+
+      function ensureTodayState() {
+        const currentStr = getLocalDateStr();
+        state.todayStr = currentStr;
+        if (!state.dailyLogs[currentStr]) {
+          state.dailyLogs[currentStr] = buildDayFromBase(state.macrosBaseOriginales);
+          saveDailyLogs();
+        }
+        return state.dailyLogs[currentStr];
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        ['today', 'calendar', 'plan'].forEach((v) => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+        });
+
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('text-[#2D5A31]', active);
+          btn.classList.toggle('dark:text-emerald-400', active);
+          btn.classList.toggle('text-[#5A705D]', !active);
+          btn.classList.toggle('dark:text-slate-400', !active);
+        });
+
+        if (tab === 'today') renderToday();
+        if (tab === 'calendar') renderCalendar();
+        if (tab === 'plan') renderPlanSetup();
+      }
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      /* -------------------------------------------------------
+         7. VISTA 1: HOY (RENDERIZADO, INGESTA Y DESVIACIONES)
+      ------------------------------------------------------- */
+      function renderToday() {
+        const day = ensureTodayState();
+        document.getElementById('today-date-label').textContent = formatLongDate(state.todayStr);
+
+        const hasDayAdjustment = day.meals.some((m) => m.adjustedToday || m.exceptionToday);
+        document.getElementById('today-exception-badge').classList.toggle('hidden', !hasDayAdjustment);
+
+        const consumed = { proteina: 0, carbos: 0, grasas: 0, fibra: 0 };
+        day.meals.forEach((m) => {
+          if (m.completed) {
+            const src = m.actual || m.macros;
+            MACROS.forEach((k) => {
+              consumed[k] += Number(src[k]) || 0;
+            });
+          }
+        });
+
+        const goalKcal = calcKcal(day.totals);
+        const consumedKcal = calcKcal(consumed);
+        const circumference = 314.159;
+        const ratio = goalKcal > 0 ? Math.min(1, consumedKcal / goalKcal) : 0;
+
+        document.getElementById('cal-consumed-val').textContent = consumedKcal;
+        document.getElementById('cal-goal-val').textContent = goalKcal;
+        document.getElementById('cal-ring-progress').style.strokeDashoffset = (circumference * (1 - ratio)).toFixed(2);
+
+        MACROS.forEach((k) => {
+          const val = Math.round(consumed[k]);
+          const goal = Math.round(Number(day.totals[k]) || 0);
+          const pct = goal > 0 ? Math.min(100, Math.round((val / goal) * 100)) : 0;
+          document.getElementById(`val-${k}`).textContent = val;
+          document.getElementById(`goal-${k}`).textContent = goal;
+          document.getElementById(`bar-${k}`).style.width = `${pct}%`;
+        });
+
+        const container = document.getElementById('meals-container');
+        container.innerHTML = '';
+
+        day.meals.forEach((meal) => {
+          const shown = meal.completed && meal.actual ? meal.actual : meal.macros;
+          const kcal = calcKcal(shown);
+
+          const badges = [];
+          if (meal.isBaseCustom) {
+            badges.push(`<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-[#EAF4EB] dark:bg-emerald-500/15 text-[#2D5A31] dark:text-emerald-300">Personalizado</span>`);
+          }
+          if (meal.aiPlan && meal.aiPlan.ingredientes && meal.aiPlan.ingredientes.length) {
+            badges.push(`<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-purple-500/15 text-purple-700 dark:text-purple-300">✨ Plato IA</span>`);
+          }
+          if (meal.adjustedToday) {
+            badges.push(`<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300">Ajustado hoy</span>`);
+          } else if (meal.exceptionToday) {
+            badges.push(`<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-blue-500/15 text-blue-700 dark:text-blue-300">Excepción hoy</span>`);
+          }
+
+          const aiSummaryHtml = meal.aiPlan && meal.aiPlan.ingredientes && meal.aiPlan.ingredientes.length
+            ? `<div class="mt-2.5 px-3 py-2 rounded-xl bg-[#F4F7F4] dark:bg-slate-800/60 border border-[#E1EBE2] dark:border-slate-700/60 text-[11px] text-[#3A523D] dark:text-slate-300">
+                 <span class="font-bold text-[#2D5A31] dark:text-emerald-400">Menú IA:</span>
+                 ${meal.aiPlan.ingredientes.map((ing) => `${escapeHtml(ing.nombre)} (${ing.cantidad_g}g)`).join(' · ')}
+               </div>`
+            : '';
+
+          const card = document.createElement('div');
+          card.className = meal.completed
+            ? 'bg-[#ECEFEC] dark:bg-slate-900/60 border border-[#D8E2D9] dark:border-slate-800 rounded-3xl p-4 transition opacity-85'
+            : 'bg-white dark:bg-slate-900 border border-[#E1EBE2] dark:border-slate-800 rounded-3xl p-4 shadow-sm transition';
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <h3 class="text-base font-extrabold ${meal.completed ? 'line-through text-[#6A7D6C] dark:text-slate-400' : 'text-[#233323] dark:text-white'}">${escapeHtml(meal.name)}</h3>
+                  ${badges.join('')}
+                </div>
+                <p class="text-xs font-bold text-[#558B5B] dark:text-emerald-400 mt-0.5">${kcal} kcal</p>
+              </div>
+              ${meal.completed ? `<span class="text-xs font-extrabold text-[#2D5A31] dark:text-emerald-400 bg-[#B2D8B9]/40 dark:bg-emerald-500/20 px-2.5 py-1 rounded-xl">✓ Listo</span>` : ''}
+            </div>
+
+            <!-- Etiquetas exactas de los 4 macros asignados al plato -->
+            <div class="grid grid-cols-4 gap-2 mt-3">
+              <div class="bg-[#F4F7F4] dark:bg-slate-800/80 rounded-xl py-2 px-1.5 text-center border border-[#E1EBE2] dark:border-slate-700/60">
+                <p class="text-[10px] font-bold text-blue-600 dark:text-blue-400">Prot</p>
+                <p class="text-sm font-extrabold text-[#233323] dark:text-white">${shown.proteina}g</p>
+              </div>
+              <div class="bg-[#F4F7F4] dark:bg-slate-800/80 rounded-xl py-2 px-1.5 text-center border border-[#E1EBE2] dark:border-slate-700/60">
+                <p class="text-[10px] font-bold text-amber-600 dark:text-amber-400">Carbs</p>
+                <p class="text-sm font-extrabold text-[#233323] dark:text-white">${shown.carbos}g</p>
+              </div>
+              <div class="bg-[#F4F7F4] dark:bg-slate-800/80 rounded-xl py-2 px-1.5 text-center border border-[#E1EBE2] dark:border-slate-700/60">
+                <p class="text-[10px] font-bold text-rose-600 dark:text-rose-400">Grasas</p>
+                <p class="text-sm font-extrabold text-[#233323] dark:text-white">${shown.grasas}g</p>
+              </div>
+              <div class="bg-[#F4F7F4] dark:bg-slate-800/80 rounded-xl py-2 px-1.5 text-center border border-[#E1EBE2] dark:border-slate-700/60">
+                <p class="text-[10px] font-bold text-[#2D5A31] dark:text-emerald-400">Fibra</p>
+                <p class="text-sm font-extrabold text-[#233323] dark:text-white">${shown.fibra}g</p>
+              </div>
+            </div>
+
+            ${aiSummaryHtml}
+
+            <!-- Botones de acción -->
+            <div class="mt-3.5 space-y-2">
+              ${meal.completed ? `
+                <button data-undo="${meal.id}" class="btn-undo-meal w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-extrabold transition active:scale-[0.98]">
+                  ↩ Deshacer
+                </button>
+              ` : `
+                <button data-ai="${meal.id}" class="btn-ai-meal w-full py-2.5 rounded-xl bg-gradient-to-r from-[#558B5B] to-[#2D5A31] hover:opacity-95 text-white text-xs font-extrabold shadow-sm transition active:scale-[0.98]">
+                  ✨ ${meal.aiPlan ? 'Ver / Editar plato con IA' : 'Armar plato con IA'}
+                </button>
+                <div class="flex gap-2">
+                  <button data-complete="${meal.id}" class="btn-complete-meal flex-1 py-2.5 rounded-xl bg-[#B2D8B9] hover:bg-[#99C7A1] dark:bg-emerald-500 dark:hover:bg-emerald-600 text-[#1A381E] dark:text-white text-xs font-extrabold transition active:scale-[0.98]">
+                    ✓ Ingerido
+                  </button>
+                  <button data-edit="${meal.id}" class="btn-edit-meal px-3.5 py-2.5 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 hover:bg-[#E6EFE7] dark:hover:bg-slate-700 border border-[#D2E0D4] dark:border-slate-700 text-[#2D5A31] dark:text-slate-200 text-xs font-bold transition active:scale-[0.98]">
+                    Excepción / Editar
+                  </button>
+                </div>
+              `}
+            </div>
+          `;
+          container.appendChild(card);
+        });
+
+        // Eventos de botones
+        container.querySelectorAll('.btn-ai-meal').forEach((btn) => {
+          btn.addEventListener('click', () => openAiBuilderModal(btn.dataset.ai));
+        });
+        container.querySelectorAll('.btn-complete-meal').forEach((btn) => {
+          btn.addEventListener('click', () => completeMealDirect(btn.dataset.complete));
+        });
+        container.querySelectorAll('.btn-edit-meal').forEach((btn) => {
+          btn.addEventListener('click', () => openEditMealModal(btn.dataset.edit));
+        });
+        container.querySelectorAll('.btn-undo-meal').forEach((btn) => {
+          btn.addEventListener('click', () => undoMeal(btn.dataset.undo));
+        });
+      }
+
+      function completeMealDirect(mealId) {
+        const day = ensureTodayState();
+        const meal = day.meals.find((m) => m.id === mealId);
+        if (!meal) return;
+
+        meal.completed = true;
+        meal.actual = deepClone(meal.macros);
+        meal.adjustmentHistory = {};
+        saveDailyLogs();
+        renderToday();
+        showToast(`${meal.name} registrada ✓`);
+      }
+
+      function undoMeal(mealId) {
+        const day = ensureTodayState();
+        const meal = day.meals.find((m) => m.id === mealId);
+        if (!meal || !meal.completed) return;
+
+        // Revertir ajustes aplicados a comidas posteriores por esta comida
+        const hist = meal.adjustmentHistory || {};
+        Object.keys(hist).forEach((affectedId) => {
+          const affectedMeal = day.meals.find((m) => m.id === affectedId);
+          if (affectedMeal) {
+            MACROS.forEach((k) => {
+              affectedMeal.macros[k] = Math.max(0, affectedMeal.macros[k] - (hist[affectedId][k] || 0));
+            });
+          }
+        });
+
+        meal.completed = false;
+        meal.actual = null;
+        meal.adjustmentHistory = {};
+
+        // Recalcular bandera adjustedToday en los demás platos
+        day.meals.forEach((m) => {
+          const stillAdjusted = day.meals.some((other) => other.completed && other.adjustmentHistory && other.adjustmentHistory[m.id]);
+          m.adjustedToday = stillAdjusted;
+        });
+
+        saveDailyLogs();
+        renderToday();
+        showToast(`${meal.name} revertida ↩`);
+      }
+
+      function openEditMealModal(mealId) {
+        const day = ensureTodayState();
+        const meal = day.meals.find((m) => m.id === mealId);
+        if (!meal) return;
+
+        state.editingMealId = mealId;
+        document.getElementById('edit-meal-title').textContent = `Editar ${meal.name}`;
+        MACROS.forEach((k) => {
+          document.getElementById(`edit-${k}`).value = meal.macros[k];
+        });
+        document.getElementById('modal-edit-meal').classList.remove('hidden');
+      }
+
+      document.getElementById('close-edit-meal').addEventListener('click', () => {
+        document.getElementById('modal-edit-meal').classList.add('hidden');
+      });
+
+      document.getElementById('btn-edit-save-exception').addEventListener('click', () => {
+        const day = ensureTodayState();
+        const meal = day.meals.find((m) => m.id === state.editingMealId);
+        if (!meal) return;
+
+        MACROS.forEach((k) => {
+          meal.macros[k] = Math.max(0, Math.round(Number(document.getElementById(`edit-${k}`).value) || 0));
+        });
+        meal.exceptionToday = true;
+        saveDailyLogs();
+        document.getElementById('modal-edit-meal').classList.add('hidden');
+        renderToday();
+        showToast('Excepción guardada solo para hoy');
+      });
+
+      // Función reutilizable para completar comida con valores reales y disparar desviación si aplica
+      function submitMealActuals(mealId, actual) {
+        const day = ensureTodayState();
+        const meal = day.meals.find((m) => m.id === mealId);
+        if (!meal) return;
+
+        const diff = {};
+        let hasDeviation = false;
+        MACROS.forEach((k) => {
+          diff[k] = meal.macros[k] - actual[k];
+          if (diff[k] !== 0) hasDeviation = true;
+        });
+
+        if (!hasDeviation) {
+          completeMealDirect(meal.id);
+          return;
+        }
+
+        const remainingMeals = day.meals.filter((m) => !m.completed && m.id !== meal.id);
+        state.pendingDeviation = { mealId: meal.id, actual, diff, remainingIds: remainingMeals.map((m) => m.id) };
+
+        document.getElementById('dev-title').textContent = `Ajuste por Desviación — ${meal.name}`;
+        const diffHtml = MACROS
+          .filter((k) => diff[k] !== 0)
+          .map((k) => {
+            const val = diff[k];
+            const signo = val > 0 ? '+' : '';
+            const nota = val > 0 ? '(faltante)' : '(excedente)';
+            return `<div>• ${MACRO_LABELS[k]}: ${signo}${val}g <span class="font-normal opacity-80">${nota}</span></div>`;
+          })
+          .join('');
+        document.getElementById('dev-diff-box').innerHTML = diffHtml;
+
+        const radioAuto = document.getElementById('dev-radio-auto');
+        const autoWrapper = document.getElementById('dev-auto-wrapper');
+        const omitLabel = document.getElementById('dev-omit-label');
+        document.querySelector('input[name="dev-mode"][value="omitir"]').checked = true;
+
+        if (remainingMeals.length === 0) {
+          radioAuto.disabled = true;
+          autoWrapper.classList.add('opacity-50', 'pointer-events-none');
+          omitLabel.textContent = 'Omitir por hoy (Última comida del día)';
+        } else {
+          radioAuto.disabled = false;
+          autoWrapper.classList.remove('opacity-50', 'pointer-events-none');
+          omitLabel.textContent = 'Omitir por hoy (Ignorar desfase)';
+        }
+
+        document.getElementById('modal-deviation').classList.remove('hidden');
+      }
+
+      // Registrar como ingerido con valores editados -> detecta desviación
+      document.getElementById('btn-edit-mark-ingested').addEventListener('click', () => {
+        const actual = {};
+        MACROS.forEach((k) => {
+          actual[k] = Math.max(0, Math.round(Number(document.getElementById(`edit-${k}`).value) || 0));
+        });
+        document.getElementById('modal-edit-meal').classList.add('hidden');
+        submitMealActuals(state.editingMealId, actual);
+      });
+
+      // Aplicar decisión del modal de desviación
+      document.getElementById('btn-apply-deviation').addEventListener('click', () => {
+        if (!state.pendingDeviation) return;
+        const { mealId, actual, diff, remainingIds } = state.pendingDeviation;
+        const day = ensureTodayState();
+        const meal = day.meals.find((m) => m.id === mealId);
+        if (!meal) return;
+
+        const mode = document.querySelector('input[name="dev-mode"]:checked')?.value || 'omitir';
+        meal.completed = true;
+        meal.actual = deepClone(actual);
+        meal.adjustmentHistory = {};
+
+        if (mode === 'auto' && remainingIds.length > 0) {
+          const n = remainingIds.length;
+          remainingIds.forEach((rId) => {
+            const targetMeal = day.meals.find((m) => m.id === rId);
+            if (!targetMeal) return;
+            meal.adjustmentHistory[rId] = {};
+            MACROS.forEach((k) => {
+              const adj = Math.trunc(diff[k] / n);
+              const nextVal = Math.max(0, targetMeal.macros[k] + adj);
+              const appliedAdj = nextVal - targetMeal.macros[k];
+              targetMeal.macros[k] = nextVal;
+              meal.adjustmentHistory[rId][k] = appliedAdj;
+            });
+            targetMeal.adjustedToday = true;
+          });
+          showToast('Desviación repartida en comidas restantes');
+        } else {
+          showToast(`${meal.name} registrada (desfase omitido)`);
+        }
+
+        state.pendingDeviation = null;
+        saveDailyLogs();
+        document.getElementById('modal-deviation').classList.add('hidden');
+        renderToday();
+      });
+
+      // Reiniciar comidas de hoy con confirmación en 2 toques (sin confirm())
+      let resetConfirmTimer = null;
+      let awaitingResetConfirm = false;
+      const btnResetToday = document.getElementById('btn-reset-today');
+
+      btnResetToday.addEventListener('click', () => {
+        if (!awaitingResetConfirm) {
+          awaitingResetConfirm = true;
+          btnResetToday.textContent = '⚠ Toca de nuevo para confirmar el reinicio de hoy';
+          clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = setTimeout(() => {
+            awaitingResetConfirm = false;
+            btnResetToday.textContent = '⚠ Reiniciar comidas de hoy';
+          }, 4000);
+          return;
+        }
+
+        clearTimeout(resetConfirmTimer);
+        awaitingResetConfirm = false;
+        btnResetToday.textContent = '⚠ Reiniciar comidas de hoy';
+        state.dailyLogs[state.todayStr] = buildDayFromBase(state.macrosBaseOriginales);
+        saveDailyLogs();
+        renderToday();
+        showToast('Comidas de hoy reiniciadas al Plan Fijo');
+      });
+
+      /* -------------------------------------------------------
+         8. VISTA 2: PLAN FIJO Y PERSONALIZACIÓN MANUAL
+      ------------------------------------------------------- */
+      function getPlanFormTotals() {
+        const totals = {};
+        MACROS.forEach((k) => {
+          totals[k] = Math.max(0, Math.round(Number(document.getElementById(`plan-${k}`).value) || 0));
+        });
+        return totals;
+      }
+
+      function updatePlanKcalPreview() {
+        document.getElementById('plan-calc-kcal').textContent = calcKcal(getPlanFormTotals());
+      }
+
+      function renderPlanMealNameInputs(count, existingNames = []) {
+        const container = document.getElementById('plan-meal-names-container');
+        container.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+          const val = existingNames[i] || DEFAULT_MEAL_NAMES[i] || `Comida ${i + 1}`;
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = val;
+          input.dataset.mealIndex = i;
+          input.className = 'plan-meal-name-input w-full px-3 py-2 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#558B5B]';
+          container.appendChild(input);
+        }
+      }
+
+      function getPlanFormMealNames() {
+        return Array.from(document.querySelectorAll('.plan-meal-name-input')).map((el, idx) => {
+          const trimmed = el.value.trim();
+          return trimmed || DEFAULT_MEAL_NAMES[idx] || `Comida ${idx + 1}`;
+        });
+      }
+
+      function renderPlanSetup() {
+        const base = state.macrosBaseOriginales;
+        MACROS.forEach((k) => {
+          document.getElementById(`plan-${k}`).value = base.totals[k];
+        });
+        const count = base.meals.length;
+        document.getElementById('plan-num-meals').value = count;
+        document.getElementById('plan-num-meals-label').textContent = `${count} ${count === 1 ? 'plato' : 'platos'}`;
+        renderPlanMealNameInputs(count, base.meals.map((m) => m.name));
+        updatePlanKcalPreview();
+      }
+
+      MACROS.forEach((k) => {
+        document.getElementById(`plan-${k}`).addEventListener('input', updatePlanKcalPreview);
+      });
+
+      document.getElementById('plan-num-meals').addEventListener('input', (e) => {
+        const count = Number(e.target.value) || 4;
+        document.getElementById('plan-num-meals-label').textContent = `${count} ${count === 1 ? 'plato' : 'platos'}`;
+        const currentNames = getPlanFormMealNames();
+        renderPlanMealNameInputs(count, currentNames);
+      });
+
+      document.getElementById('btn-calc-distribution').addEventListener('click', () => {
+        document.getElementById('modal-ask-override').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-choice-cancel').addEventListener('click', () => {
+        document.getElementById('modal-ask-override').classList.add('hidden');
+      });
+
+      function applyPermanentPlan(newPlan, toastMsg) {
+        state.macrosBaseOriginales = deepClone(newPlan);
+        saveBasePlan();
+        // Actualiza hoy con el nuevo Plan Fijo para verlo reflejado de inmediato
+        state.dailyLogs[state.todayStr] = buildDayFromBase(state.macrosBaseOriginales);
+        saveDailyLogs();
+        document.getElementById('manual-override-section').classList.add('hidden');
+        state.draftPlan = null;
+        switchTab('today');
+        showToast(toastMsg);
+      }
+
+      document.getElementById('btn-choice-equal').addEventListener('click', () => {
+        const totals = getPlanFormTotals();
+        const names = getPlanFormMealNames();
+        const newPlan = { totals, meals: buildEqualMeals(totals, names) };
+        document.getElementById('modal-ask-override').classList.add('hidden');
+        applyPermanentPlan(newPlan, 'Plan Fijo equitativo guardado ✓');
+      });
+
+      document.getElementById('btn-choice-customize').addEventListener('click', () => {
+        const totals = getPlanFormTotals();
+        const names = getPlanFormMealNames();
+        state.draftPlan = { totals, meals: buildEqualMeals(totals, names) };
+        document.getElementById('modal-ask-override').classList.add('hidden');
+        const section = document.getElementById('manual-override-section');
+        section.classList.remove('hidden');
+        renderOverrideEditor();
+        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      function renderOverrideEditor() {
+        if (!state.draftPlan) return;
+        const { totals, meals } = state.draftPlan;
+        const listEl = document.getElementById('override-meals-list');
+        const valMsg = document.getElementById('override-validation-msg');
+        const btnSave = document.getElementById('btn-save-permanent-plan');
+
+        let validationError = '';
+        MACROS.forEach((k) => {
+          const sumLocked = meals.filter((m) => m.locked[k]).reduce((s, m) => s + (Number(m.macros[k]) || 0), 0);
+          if (sumLocked > totals[k]) {
+            validationError = `La suma fija de ${MACRO_LABELS[k]} (${sumLocked}g) supera tu meta diaria (${totals[k]}g).`;
+          }
+        });
+
+        if (validationError) {
+          valMsg.textContent = validationError;
+          valMsg.classList.remove('hidden');
+          btnSave.disabled = true;
+          btnSave.classList.add('opacity-50');
+        } else {
+          valMsg.classList.add('hidden');
+          btnSave.disabled = false;
+          btnSave.classList.remove('opacity-50');
+        }
+
+        listEl.innerHTML = meals.map((meal, idx) => `
+          <div class="p-3.5 rounded-2xl bg-[#F4F7F4] dark:bg-slate-800/70 border border-[#E1EBE2] dark:border-slate-700 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-[#233323] dark:text-white">${escapeHtml(meal.name)}</span>
+              <span class="text-[11px] font-bold text-[#558B5B] dark:text-emerald-400">${calcKcal(meal.macros)} kcal</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              ${MACROS.map((k) => `
+                <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 rounded-xl px-2.5 py-1.5 border ${meal.locked[k] ? 'border-[#558B5B] dark:border-emerald-500' : 'border-[#E1EBE2] dark:border-slate-700'}">
+                  <div class="flex-1 min-w-0">
+                    <label class="block text-[9px] font-bold text-[#5A705D] dark:text-slate-400">${MACRO_LABELS[k]}</label>
+                    <input type="number" min="0" max="1000" value="${meal.macros[k]}" data-idx="${idx}" data-macro="${k}" class="draft-macro-input w-full bg-transparent text-xs font-extrabold focus:outline-none" />
+                  </div>
+                  <button type="button" data-lock-idx="${idx}" data-lock-macro="${k}" title="${meal.locked[k] ? 'Desbloquear para reparto automático' : 'Fijar valor'}" class="draft-lock-btn text-xs px-1.5 py-1 rounded-lg ${meal.locked[k] ? 'bg-[#EAF4EB] dark:bg-emerald-500/20' : 'opacity-40 hover:opacity-80'}">
+                    ${meal.locked[k] ? '🔒' : '🔓'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+
+        listEl.querySelectorAll('.draft-macro-input').forEach((inp) => {
+          inp.addEventListener('change', (e) => {
+            const i = Number(e.target.dataset.idx);
+            const k = e.target.dataset.macro;
+            const val = Math.max(0, Math.round(Number(e.target.value) || 0));
+            state.draftPlan.meals[i].macros[k] = val;
+            state.draftPlan.meals[i].locked[k] = true;
+            redistributeUnlocked(state.draftPlan.totals, state.draftPlan.meals, k);
+            renderOverrideEditor();
+          });
+        });
+
+        listEl.querySelectorAll('.draft-lock-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const i = Number(btn.dataset.lockIdx);
+            const k = btn.dataset.lockMacro;
+            state.draftPlan.meals[i].locked[k] = !state.draftPlan.meals[i].locked[k];
+            redistributeUnlocked(state.draftPlan.totals, state.draftPlan.meals, k);
+            renderOverrideEditor();
+          });
+        });
+      }
+
+      document.getElementById('btn-reset-equal-draft').addEventListener('click', () => {
+        if (!state.draftPlan) return;
+        const names = state.draftPlan.meals.map((m) => m.name);
+        state.draftPlan.meals = buildEqualMeals(state.draftPlan.totals, names);
+        renderOverrideEditor();
+        showToast('Borrador restablecido equitativamente');
+      });
+
+      document.getElementById('btn-save-permanent-plan').addEventListener('click', () => {
+        if (!state.draftPlan) return;
+        applyPermanentPlan(state.draftPlan, 'Plan Fijo personalizado guardado ✓');
+      });
+
+      /* -------------------------------------------------------
+         9. ASISTENTE IA ARMADOR DE PLATOS (GEMINI API)
+      ------------------------------------------------------- */
+      async function fetchGeminiWithBackoff(payload, retries = 3) {
+        const apiKey = ''; // Provisto automáticamente en tiempo de ejecución
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+        for (let attempt = 0; attempt <= retries; attempt++) {
+          try {
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+            if (response.ok) {
+              return await response.json();
+            }
+            if (response.status === 429 || response.status >= 500) {
+              if (attempt < retries) {
+                await new Promise((r) => setTimeout(r, Math.pow(2, attempt) * 1000));
+                continue;
+              }
+            }
+            throw new Error(`Error HTTP ${response.status}`);
+          } catch (err) {
+            if (attempt < retries) {
+              await new Promise((r) => setTimeout(r, Math.pow(2, attempt) * 1000));
+              continue;
+            }
+            throw err;
+          }
+        }
+      }
+
+      function openAiBuilderModal(mealId) {
+        const day = ensureTodayState();
+        const meal = day.meals.find((m) => m.id === mealId);
+        if (!meal) return;
+
+        state.aiMealId = mealId;
+        state.aiCurrentResult = meal.aiPlan ? hydrateAiPlanBase(deepClone(meal.aiPlan)) : null;
+
+        document.getElementById('ai-modal-title').textContent = `Armar ${meal.name} con IA`;
+        document.getElementById('ai-target-kcal').textContent = `${calcKcal(meal.macros)} kcal`;
+        MACROS.forEach((k) => {
+          document.getElementById(`ai-target-${k}`).textContent = `${meal.macros[k]}g`;
+        });
+
+        document.getElementById('ai-ingredients-input').value = meal.aiPromptText || '';
+        document.getElementById('ai-refine-input').value = '';
+        document.getElementById('ai-error-box').classList.add('hidden');
+        document.getElementById('ai-loading-box').classList.add('hidden');
+
+        if (state.aiCurrentResult) {
+          renderAiResult(state.aiCurrentResult, meal.macros);
+        } else {
+          document.getElementById('ai-result-container').classList.add('hidden');
+        }
+
+        document.getElementById('modal-ai-builder').classList.remove('hidden');
+      }
+
+      // Guarda la densidad nutricional base de cada ingrediente para poder escalar gramos sin perder precisión
+      function hydrateAiPlanBase(plan) {
+        if (!plan || !Array.isArray(plan.ingredientes)) return plan;
+        plan.ingredientes.forEach((ing) => {
+          if (!ing._base) {
+            const baseG = Math.max(1, Number(ing.cantidad_g) || 100);
+            ing._base = {
+              g: baseG,
+              proteina: Number(ing.proteina) || 0,
+              carbos: Number(ing.carbos) || 0,
+              grasas: Number(ing.grasas) || 0,
+              fibra: Number(ing.fibra) || 0,
+            };
+          }
+        });
+        recalcAiPlanTotals(plan);
+        return plan;
+      }
+
+      // Recalcula los totales del plato sumando exactamente cada ingrediente
+      function recalcAiPlanTotals(plan) {
+        const totals = { proteina: 0, carbos: 0, grasas: 0, fibra: 0, calorias: 0 };
+        (plan.ingredientes || []).forEach((ing) => {
+          totals.proteina += Math.round(Number(ing.proteina) || 0);
+          totals.carbos += Math.round(Number(ing.carbos) || 0);
+          totals.grasas += Math.round(Number(ing.grasas) || 0);
+          totals.fibra += Math.round(Number(ing.fibra) || 0);
+        });
+        totals.calorias = calcKcal(totals);
+        plan.totales = totals;
+        return totals;
+      }
+
+      // Escala proporcionalmente los macros de un ingrediente al cambiar sus gramos
+      function updateAiIngredientGrams(index, newGrams) {
+        if (!state.aiCurrentResult || !state.aiCurrentResult.ingredientes[index]) return;
+        const ing = state.aiCurrentResult.ingredientes[index];
+        const safeGrams = Math.max(0, Math.min(2000, Math.round(Number(newGrams) || 0)));
+        ing.cantidad_g = safeGrams;
+
+        const base = ing._base || { g: 100, proteina: 0, carbos: 0, grasas: 0, fibra: 0 };
+        const factor = base.g > 0 ? safeGrams / base.g : 0;
+
+        MACROS.forEach((k) => {
+          ing[k] = Math.round(base[k] * factor);
+        });
+
+        recalcAiPlanTotals(state.aiCurrentResult);
+      }
+
+      document.getElementById('close-ai-modal').addEventListener('click', () => {
+        document.getElementById('modal-ai-builder').classList.add('hidden');
+      });
+
+      async function requestAiMealPlan(isRefinement = false) {
+        const day = ensureTodayState();
+        const meal = day.meals.find((m) => m.id === state.aiMealId);
+        if (!meal) return;
+
+        const ingredientsText = document.getElementById('ai-ingredients-input').value.trim();
+        const refineText = document.getElementById('ai-refine-input').value.trim();
+        const allowSuggest = document.getElementById('ai-allow-suggest').checked;
+
+        if (!isRefinement && !ingredientsText) {
+          showToast('Escribe al menos un alimento');
+          return;
+        }
+        if (isRefinement && !refineText) {
+          showToast('Escribe qué cambio deseas hacer');
+          return;
+        }
+
+        const target = meal.macros;
+        const targetKcal = calcKcal(target);
+
+        const systemPrompt = `Eres un nutricionista deportivo experto en cálculo preciso de macronutrientes.
+Tu tarea es calcular las cantidades EXACTAS en gramos (peso en crudo o cocido bien especificado) y medida casera de los alimentos del usuario para armar su plato.
+REGLAS ESTRICTAS (CRÍTICO):
+1. NUNCA EXCEDAS LOS MACROS OBJETIVO: La suma total de proteína, carbohidratos, grasas y fibra de TODOS los ingredientes combinados DEBE SER MENOR O IGUAL (<=) a cada meta objetivo (nunca te pases en ningún macro). Es preferible quedar 1-3g por debajo que excederse.
+2. SI HAY MUCHOS INGREDIENTES: Reduce proporcionalmente los gramos de cada ingrediente para que la suma total de todos juntos quepa estrictamente dentro de las metas de proteína, carbos, grasas y fibra sin pasarse.
+3. VERIFICA LA ARITMÉTICA: Asegúrate de que la suma de los macros de cada ingrediente coincida exactamente con "totales" y respete el límite máximo de cada macro.
+4. Responde SIEMPRE en español y únicamente con el JSON solicitado.
+5. Si allowSuggest es true y con los ingredientes del usuario falta cubrir algún macro de forma notable, agrega 1 o 2 ingredientes comunes sin pasarte del límite y marca "es_sugerido": true en ellos. Para los ingredientes del usuario marca "es_sugerido": false.
+6. Los valores numéricos deben ser enteros realistas.`;
+
+        let userPrompt = `LÍMITE MÁXIMO Y OBJETIVO EXACTO para ${meal.name} (NO EXCEDER NINGUNO):
+- Proteína máxima: ${target.proteina}g
+- Carbohidratos máximos: ${target.carbos}g
+- Grasas máximas: ${target.grasas}g
+- Fibra máxima: ${target.fibra}g
+- Calorías máximas aproximadas: ${targetKcal} kcal
+
+Ingredientes del usuario: "${ingredientsText}"
+Permitir sugerir ingredientes extra (allowSuggest): ${allowSuggest ? 'true' : 'false'}.
+Recuerda: si hay varios ingredientes, ajusta porciones más pequeñas para que la suma total NO supere ninguno de los 4 límites anteriores.`;
+
+        if (isRefinement && state.aiCurrentResult) {
+          const cleanPrev = {
+            ingredientes: state.aiCurrentResult.ingredientes.map(({ _base, ...rest }) => rest),
+            totales: state.aiCurrentResult.totales,
+            nota: state.aiCurrentResult.nota,
+          };
+          userPrompt += `\n\nPlato actual generado previamente:\n${JSON.stringify(cleanPrev)}\n\nInstrucción de ajuste del usuario: "${refineText}". Recalcula el plato asegurando que la suma total NO exceda ninguno de los límites de macros.`;
+        }
+
+        const payload = {
+          contents: [{ parts: [{ text: userPrompt }] }],
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: 'OBJECT',
+              properties: {
+                ingredientes: {
+                  type: 'ARRAY',
+                  items: {
+                    type: 'OBJECT',
+                    properties: {
+                      nombre: { type: 'STRING' },
+                      cantidad_g: { type: 'INTEGER' },
+                      medida_casera: { type: 'STRING' },
+                      proteina: { type: 'INTEGER' },
+                      carbos: { type: 'INTEGER' },
+                      grasas: { type: 'INTEGER' },
+                      fibra: { type: 'INTEGER' },
+                      es_sugerido: { type: 'BOOLEAN' },
+                    },
+                    required: ['nombre', 'cantidad_g', 'medida_casera', 'proteina', 'carbos', 'grasas', 'fibra', 'es_sugerido'],
+                  },
+                },
+                totales: {
+                  type: 'OBJECT',
+                  properties: {
+                    proteina: { type: 'INTEGER' },
+                    carbos: { type: 'INTEGER' },
+                    grasas: { type: 'INTEGER' },
+                    fibra: { type: 'INTEGER' },
+                    calorias: { type: 'INTEGER' },
+                  },
+                  required: ['proteina', 'carbos', 'grasas', 'fibra', 'calorias'],
+                },
+                nota: { type: 'STRING' },
+              },
+              required: ['ingredientes', 'totales', 'nota'],
+            },
+          },
+        };
+
+        document.getElementById('ai-error-box').classList.add('hidden');
+        document.getElementById('ai-loading-box').classList.remove('hidden');
+        document.getElementById('btn-ai-generate').disabled = true;
+        document.getElementById('btn-ai-refine').disabled = true;
+
+        try {
+          const result = await fetchGeminiWithBackoff(payload);
+          const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!text) throw new Error('Respuesta vacía del servidor.');
+
+          const parsed = hydrateAiPlanBase(JSON.parse(text));
+          state.aiCurrentResult = parsed;
+          state.aiLastPromptIngredients = ingredientsText;
+          document.getElementById('ai-refine-input').value = '';
+          renderAiResult(parsed, target);
+        } catch (err) {
+          const errBox = document.getElementById('ai-error-box');
+          errBox.textContent = 'No se pudo conectar con la IA en este momento. Verifica tu conexión e inténtalo de nuevo.';
+          errBox.classList.remove('hidden');
+        } finally {
+          document.getElementById('ai-loading-box').classList.add('hidden');
+          document.getElementById('btn-ai-generate').disabled = false;
+          document.getElementById('btn-ai-refine').disabled = false;
+        }
+      }
+
+      // Actualiza únicamente la comparativa de totales vs objetivo (útil al editar gramos en vivo)
+      function renderAiTotalsComparison(data, target) {
+        const compEl = document.getElementById('ai-comparison-grid');
+        document.getElementById('ai-res-kcal').textContent = `${data.totales.calorias} kcal`;
+
+        compEl.innerHTML = MACROS.map((k) => {
+          const got = Math.round(Number(data.totales[k]) || 0);
+          const goal = Math.round(Number(target[k]) || 0);
+          const diff = got - goal;
+          let color = 'text-[#2D5A31] dark:text-emerald-400';
+          let subText = `meta ${goal}g`;
+          let borderClass = 'border-[#E1EBE2] dark:border-slate-700';
+
+          if (diff > 0) {
+            color = 'text-rose-600 dark:text-rose-400';
+            subText = `+${diff}g excedido`;
+            borderClass = 'border-rose-400/60 dark:border-rose-500/60';
+          } else if (Math.abs(diff) > 3) {
+            color = 'text-amber-600 dark:text-amber-400';
+          }
+
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-1.5 border ${borderClass}">
+              <span class="block text-[9px] font-bold text-[#5A705D] dark:text-slate-400">${MACRO_LABELS[k].slice(0, 4)}</span>
+              <span class="block text-xs font-extrabold ${color}">${got}g</span>
+              <span class="block text-[9px] ${diff > 0 ? 'text-rose-600 dark:text-rose-400 font-bold' : 'text-[#5A705D] dark:text-slate-500'}">${subText}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAiResult(data, target) {
+        hydrateAiPlanBase(data);
+        const container = document.getElementById('ai-result-container');
+        const listEl = document.getElementById('ai-ingredients-list');
+        const noteEl = document.getElementById('ai-note-box');
+
+        listEl.innerHTML = data.ingredientes.map((ing, idx) => `
+          <div class="p-3 rounded-2xl border ${ing.es_sugerido ? 'bg-purple-500/5 border-purple-400/40 dark:border-purple-500/40' : 'bg-[#F4F7F4] dark:bg-slate-800/70 border-[#E1EBE2] dark:border-slate-700'}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs font-extrabold text-[#233323] dark:text-white">${escapeHtml(ing.nombre)}</span>
+                  ${ing.es_sugerido ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-purple-500/15 text-purple-700 dark:text-purple-300">+ Sugerido por IA</span>` : ''}
+                </div>
+                <p class="text-[11px] text-[#5A705D] dark:text-slate-400 mt-0.5">${escapeHtml(ing.medida_casera)}</p>
+              </div>
+
+              <!-- Control editable de gramos por ingrediente -->
+              <div class="flex items-center gap-1 flex-shrink-0 bg-white dark:bg-slate-900 border border-[#CBDBCF] dark:border-slate-700 rounded-xl p-1">
+                <button type="button" data-ai-step="-5" data-ai-idx="${idx}" aria-label="Restar 5 gramos" class="btn-ai-step w-6 h-6 rounded-lg bg-[#EAF4EB] dark:bg-slate-800 text-[#2D5A31] dark:text-emerald-400 font-extrabold text-xs flex items-center justify-center active:scale-90">−</button>
+                <input type="number" min="0" max="2000" value="${ing.cantidad_g}" data-ai-idx="${idx}" class="ai-grams-input w-12 text-center bg-transparent text-xs font-extrabold text-[#2D5A31] dark:text-emerald-400 focus:outline-none" />
+                <span class="text-[10px] font-bold text-[#5A705D] dark:text-slate-400 pr-0.5">g</span>
+                <button type="button" data-ai-step="5" data-ai-idx="${idx}" aria-label="Sumar 5 gramos" class="btn-ai-step w-6 h-6 rounded-lg bg-[#EAF4EB] dark:bg-slate-800 text-[#2D5A31] dark:text-emerald-400 font-extrabold text-xs flex items-center justify-center active:scale-90">+</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between mt-2">
+              <div id="ai-ing-macros-${idx}" class="flex items-center gap-2.5 text-[10px] font-bold text-[#5A705D] dark:text-slate-400">
+                <span class="text-blue-600 dark:text-blue-400">P: ${ing.proteina}g</span>
+                <span class="text-amber-600 dark:text-amber-400">C: ${ing.carbos}g</span>
+                <span class="text-rose-600 dark:text-rose-400">G: ${ing.grasas}g</span>
+                <span class="text-[#2D5A31] dark:text-emerald-400">F: ${ing.fibra}g</span>
+              </div>
+              <span class="text-[9px] font-semibold text-[#5A705D] dark:text-slate-500">Editable</span>
+            </div>
+          </div>
+        `).join('');
+
+        // Eventos para editar gramos escribiendo directamente (sin perder el foco)
+        listEl.querySelectorAll('.ai-grams-input').forEach((input) => {
+          input.addEventListener('input', (e) => {
+            const idx = Number(e.target.dataset.aiIdx);
+            updateAiIngredientGrams(idx, e.target.value);
+            const ing = state.aiCurrentResult.ingredientes[idx];
+            const macrosEl = document.getElementById(`ai-ing-macros-${idx}`);
+            if (macrosEl && ing) {
+              macrosEl.innerHTML = `
+                <span class="text-blue-600 dark:text-blue-400">P: ${ing.proteina}g</span>
+                <span class="text-amber-600 dark:text-amber-400">C: ${ing.carbos}g</span>
+                <span class="text-rose-600 dark:text-rose-400">G: ${ing.grasas}g</span>
+                <span class="text-[#2D5A31] dark:text-emerald-400">F: ${ing.fibra}g</span>
+              `;
+            }
+            renderAiTotalsComparison(state.aiCurrentResult, target);
+          });
+        });
+
+        // Eventos para los botones rápidos −5g / +5g
+        listEl.querySelectorAll('.btn-ai-step').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.aiIdx);
+            const step = Number(btn.dataset.aiStep);
+            const currentG = state.aiCurrentResult.ingredientes[idx]?.cantidad_g || 0;
+            updateAiIngredientGrams(idx, currentG + step);
+            renderAiResult(state.aiCurrentResult, target);
+          });
+        });
+
+        renderAiTotalsComparison(data, target);
+        noteEl.textContent = `💡 ${data.nota}`;
+        container.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-ai-generate').addEventListener('click', () => requestAiMealPlan(false));
+      document.getElementById('btn-ai-refine').addEventListener('click', () => requestAiMealPlan(true));
+
+      // Guardar receta IA en el plato de hoy sin marcar ingerido
+      document.getElementById('btn-ai-save-recipe').addEventListener('click', () => {
+        if (!state.aiCurrentResult || !state.aiMealId) return;
+        const day = ensureTodayState();
+        const meal = day.meals.find((m) => m.id === state.aiMealId);
+        if (!meal) return;
+
+        meal.aiPlan = deepClone(state.aiCurrentResult);
+        meal.aiPromptText = document.getElementById('ai-ingredients-input').value.trim();
+        saveDailyLogs();
+        document.getElementById('modal-ai-builder').classList.add('hidden');
+        renderToday();
+        showToast('Receta IA guardada en este plato ✨');
+      });
+
+      // Marcar comida como ingerida con los macros exactos del plato IA
+      document.getElementById('btn-ai-apply-ingest').addEventListener('click', () => {
+        if (!state.aiCurrentResult || !state.aiMealId) return;
+        const day = ensureTodayState();
+        const meal = day.meals.find((m) => m.id === state.aiMealId);
+        if (!meal) return;
+
+        meal.aiPlan = deepClone(state.aiCurrentResult);
+        meal.aiPromptText = document.getElementById('ai-ingredients-input').value.trim();
+        saveDailyLogs();
+
+        const actual = {
+          proteina: Math.max(0, Math.round(Number(state.aiCurrentResult.totales.proteina) || 0)),
+          carbos: Math.max(0, Math.round(Number(state.aiCurrentResult.totales.carbos) || 0)),
+          grasas: Math.max(0, Math.round(Number(state.aiCurrentResult.totales.grasas) || 0)),
+          fibra: Math.max(0, Math.round(Number(state.aiCurrentResult.totales.fibra) || 0)),
+        };
+
+        document.getElementById('modal-ai-builder').classList.add('hidden');
+        submitMealActuals(meal.id, actual);
+      });
+
+      /* -------------------------------------------------------
+         10. VISTA 3: CALENDARIO INTERACTIVO Y DETALLE DIARIO
+      ------------------------------------------------------- */
+      function getDaySummary(dateStr) {
+        const log = state.dailyLogs[dateStr];
+        if (!log || !log.meals) return null;
+
+        const consumed = { proteina: 0, carbos: 0, grasas: 0, fibra: 0 };
+        let completedCount = 0;
+
+        log.meals.forEach((m) => {
+          if (m.completed) {
+            completedCount++;
+            const src = m.actual || m.macros;
+            MACROS.forEach((k) => { consumed[k] += Number(src[k]) || 0; });
+          }
+        });
+
+        const goalKcal = calcKcal(log.totals);
+        const consumedKcal = calcKcal(consumed);
+        let status = 'none';
+        if (completedCount > 0) {
+          status = (completedCount === log.meals.length || consumedKcal >= goalKcal * 0.9) ? 'complete' : 'partial';
+        }
+
+        return { log, consumed, completedCount, totalMeals: log.meals.length, goalKcal, consumedKcal, status };
+      }
+
+      function calcCurrentStreak() {
+        let streak = 0;
+        let cursor = getLocalDateStr();
+        // Si hoy aún no tiene comidas completadas, revisamos desde ayer
+        const todaySum = getDaySummary(cursor);
+        if (!todaySum || todaySum.completedCount === 0) {
+          cursor = shiftDate(cursor, -1);
+        }
+        while (true) {
+          const sum = getDaySummary(cursor);
+          if (sum && sum.completedCount > 0) {
+            streak++;
+            cursor = shiftDate(cursor, -1);
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function renderCalendar() {
+        const year = state.calYear;
+        const month = state.calMonth;
+        const todayStr = getLocalDateStr();
+
+        const monthDate = new Date(year, month, 1);
+        document.getElementById('cal-month-title').textContent = monthDate.toLocaleDateString('es-ES', {
+          month: 'long',
+          year: 'numeric',
+        });
+
+        // Primer día (Lunes = 0 ... Domingo = 6)
+        const firstDayJs = monthDate.getDay();
+        const offset = (firstDayJs + 6) % 7;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        const grid = document.getElementById('cal-days-grid');
+        grid.innerHTML = '';
+
+        for (let i = 0; i < offset; i++) {
+          grid.appendChild(document.createElement('div'));
+        }
+
+        let monthRegisteredDays = 0;
+        let monthKcalSum = 0;
+        let monthProtSum = 0;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const sum = getDaySummary(dStr);
+          const isSelected = dStr === state.selectedCalDate;
+          const isToday = dStr === todayStr;
+
+          if (sum && sum.completedCount > 0) {
+            monthRegisteredDays++;
+            monthKcalSum += sum.consumedKcal;
+            monthProtSum += sum.consumed.proteina;
+          }
+
+          let styleClasses = 'bg-[#F4F7F4] dark:bg-slate-800/60 text-[#5A705D] dark:text-slate-400';
+          if (sum && sum.status === 'complete') {
+            styleClasses = 'bg-[#2D5A31] dark:bg-emerald-500 text-white font-extrabold';
+          } else if (sum && sum.status === 'partial') {
+            styleClasses = 'bg-amber-400/25 dark:bg-amber-500/25 text-amber-800 dark:text-amber-200 border border-amber-400/50 font-bold';
+          }
+
+          const btn = document.createElement('button');
+          btn.className = `aspect-square rounded-xl flex flex-col items-center justify-center text-xs transition active:scale-95 relative ${styleClasses} ${isSelected ? 'ring-2 ring-offset-2 ring-[#558B5B] dark:ring-emerald-400 dark:ring-offset-slate-900' : ''}`;
+          btn.innerHTML = `
+            <span>${d}</span>
+            ${isToday ? `<span class="w-1 h-1 rounded-full ${sum && sum.status === 'complete' ? 'bg-white' : 'bg-[#2D5A31] dark:bg-emerald-400'} mt-0.5"></span>` : ''}
+          `;
+          btn.addEventListener('click', () => {
+            state.selectedCalDate = dStr;
+            renderCalendar();
+          });
+          grid.appendChild(btn);
+        }
+
+        // Actualizar estadísticas del mes
+        document.getElementById('cal-stat-days').textContent = monthRegisteredDays;
+        document.getElementById('cal-stat-streak').textContent = calcCurrentStreak();
+        document.getElementById('cal-stat-avg-kcal').textContent = monthRegisteredDays > 0 ? Math.round(monthKcalSum / monthRegisteredDays) : 0;
+        document.getElementById('cal-stat-avg-prot').textContent = monthRegisteredDays > 0 ? Math.round(monthProtSum / monthRegisteredDays) : 0;
+
+        renderCalendarDayDetail(state.selectedCalDate);
+      }
+
+      function renderCalendarDayDetail(dateStr) {
+        const container = document.getElementById('cal-day-detail');
+        const sum = getDaySummary(dateStr);
+        const prettyDate = formatLongDate(dateStr);
+
+        if (!sum || sum.completedCount === 0) {
+          container.innerHTML = `
+            <div class="text-center py-4 space-y-1">
+              <p class="text-xs font-extrabold capitalize text-[#233323] dark:text-white">${prettyDate}</p>
+              <p class="text-xs text-[#5A705D] dark:text-slate-400">No hay comidas registradas en esta fecha.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const mealsHtml = sum.log.meals
+          .filter((m) => m.completed)
+          .map((m) => {
+            const src = m.actual || m.macros;
+            const ingList = m.aiPlan && m.aiPlan.ingredientes && m.aiPlan.ingredientes.length
+              ? `<div class="mt-2 pt-2 border-t border-[#E1EBE2] dark:border-slate-700/60 space-y-1">
+                   ${m.aiPlan.ingredientes.map((ing) => `
+                     <div class="flex items-center justify-between text-[11px] text-[#3A523D] dark:text-slate-300">
+                       <span>• ${escapeHtml(ing.nombre)} <span class="opacity-70">(${escapeHtml(ing.medida_casera)})</span></span>
+                       <span class="font-bold">${ing.cantidad_g}g</span>
+                     </div>
+                   `).join('')}
+                 </div>`
+              : '';
+
+            return `
+              <div class="p-3 rounded-2xl bg-[#F4F7F4] dark:bg-slate-800/70 border border-[#E1EBE2] dark:border-slate-700/60">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-[#233323] dark:text-white">${escapeHtml(m.name)}</span>
+                  <span class="text-xs font-bold text-[#2D5A31] dark:text-emerald-400">${calcKcal(src)} kcal</span>
+                </div>
+                <div class="flex items-center gap-3 mt-1 text-[10px] font-bold">
+                  <span class="text-blue-600 dark:text-blue-400">P: ${src.proteina}g</span>
+                  <span class="text-amber-600 dark:text-amber-400">C: ${src.carbos}g</span>
+                  <span class="text-rose-600 dark:text-rose-400">G: ${src.grasas}g</span>
+                  <span class="text-[#2D5A31] dark:text-emerald-400">F: ${src.fibra}g</span>
+                </div>
+                ${ingList}
+              </div>
+            `;
+          })
+          .join('');
+
+        container.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase text-[#5A705D] dark:text-slate-400">Detalle del día</p>
+              <h4 class="text-sm font-extrabold capitalize text-[#233323] dark:text-white">${prettyDate}</h4>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-[#EAF4EB] dark:bg-emerald-500/15 text-[#2D5A31] dark:text-emerald-300">
+              ${sum.consumedKcal} / ${sum.goalKcal} kcal
+            </span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 text-center">
+            <div class="bg-[#F4F7F4] dark:bg-slate-800 rounded-xl py-2">
+              <span class="block text-[9px] font-bold text-blue-600 dark:text-blue-400">Prot</span>
+              <span class="text-xs font-extrabold">${Math.round(sum.consumed.proteina)}/${sum.log.totals.proteina}g</span>
+            </div>
+            <div class="bg-[#F4F7F4] dark:bg-slate-800 rounded-xl py-2">
+              <span class="block text-[9px] font-bold text-amber-600 dark:text-amber-400">Carbs</span>
+              <span class="text-xs font-extrabold">${Math.round(sum.consumed.carbos)}/${sum.log.totals.carbos}g</span>
+            </div>
+            <div class="bg-[#F4F7F4] dark:bg-slate-800 rounded-xl py-2">
+              <span class="block text-[9px] font-bold text-rose-600 dark:text-rose-400">Grasas</span>
+              <span class="text-xs font-extrabold">${Math.round(sum.consumed.grasas)}/${sum.log.totals.grasas}g</span>
+            </div>
+            <div class="bg-[#F4F7F4] dark:bg-slate-800 rounded-xl py-2">
+              <span class="block text-[9px] font-bold text-[#2D5A31] dark:text-emerald-400">Fibra</span>
+              <span class="text-xs font-extrabold">${Math.round(sum.consumed.fibra)}/${sum.log.totals.fibra}g</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">${mealsHtml}</div>
+        `;
+      }
+
+      document.getElementById('btn-cal-prev').addEventListener('click', () => {
+        state.calMonth--;
+        if (state.calMonth < 0) {
+          state.calMonth = 11;
+          state.calYear--;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('btn-cal-next').addEventListener('click', () => {
+        state.calMonth++;
+        if (state.calMonth > 11) {
+          state.calMonth = 0;
+          state.calYear++;
+        }
+        renderCalendar();
+      });
+
+      document.getElementById('btn-cal-today').addEventListener('click', () => {
+        const now = new Date();
+        state.calYear = now.getFullYear();
+        state.calMonth = now.getMonth();
+        state.selectedCalDate = getLocalDateStr(now);
+        renderCalendar();
+      });
+
+      /* -------------------------------------------------------
+         11. INICIALIZACIÓN
+      ------------------------------------------------------- */
+      initTheme();
+      ensureTodayState();
+      switchTab('today');
+    })();
+  </script>
+</body>
+</html>
