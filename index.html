@@ -54,13 +54,23 @@
       overscroll-behavior-y: none;
     }
 
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
     .progress-ring-circle {
-      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.4, 0, 0.2, 1);
       transform: rotate(-90deg);
       transform-origin: 50% 50%;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .safe-top {
+      padding-top: calc(0.75rem + env(safe-area-inset-top));
     }
 
     .safe-bottom {
@@ -73,8 +83,8 @@
   <!-- Contenedor principal tipo app móvil -->
   <div id="app-shell" class="w-full max-w-md min-h-screen bg-[#F4F7F4] dark:bg-slate-950 flex flex-col relative shadow-2xl sm:border-x sm:border-[#E1EBE2] dark:sm:border-slate-800/80">
 
-    <!-- Header superior fijo -->
-    <header class="sticky top-0 z-30 bg-[#F4F7F4]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-[#E1EBE2] dark:border-slate-800/80 px-4 py-3 flex items-center justify-between">
+    <!-- Header superior fijo con respeto al área segura (notch / barra de estado) -->
+    <header class="sticky top-0 z-30 bg-[#F4F7F4]/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-[#E1EBE2] dark:border-slate-800/80 px-4 pb-3 safe-top flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#558B5B] to-[#2D5A31] flex items-center justify-center shadow-md shadow-[#2D5A31]/20">
           <svg class="w-5 h-5 text-[#E8F5E9]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -87,15 +97,24 @@
         </div>
       </div>
 
-      <!-- Botón cambio de tema (Claro Pastel / Oscuro) -->
-      <button id="theme-toggle-btn" aria-label="Cambiar tema" class="p-2.5 rounded-xl bg-white dark:bg-slate-800/80 border border-[#E1EBE2] dark:border-slate-700 text-[#2D5A31] dark:text-slate-300 hover:bg-[#EAF4EB] dark:hover:bg-slate-700 transition active:scale-95">
-        <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-        </svg>
-        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-        </svg>
-      </button>
+      <!-- Botones superiores: Clave IA + Cambio de tema -->
+      <div class="flex items-center gap-2">
+        <button id="btn-open-apikey" aria-label="Configurar clave IA" title="Configurar API Key de Gemini" class="p-2.5 rounded-xl bg-white dark:bg-slate-800/80 border border-[#E1EBE2] dark:border-slate-700 text-[#2D5A31] dark:text-emerald-400 hover:bg-[#EAF4EB] dark:hover:bg-slate-700 transition active:scale-95 relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+          <span id="apikey-status-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+
+        <button id="theme-toggle-btn" aria-label="Cambiar tema" class="p-2.5 rounded-xl bg-white dark:bg-slate-800/80 border border-[#E1EBE2] dark:border-slate-700 text-[#2D5A31] dark:text-slate-300 hover:bg-[#EAF4EB] dark:hover:bg-slate-700 transition active:scale-95">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
     </header>
 
     <!-- Contenido principal -->
@@ -571,45 +590,45 @@
           </div>
 
           <!-- Mensaje de error elegante -->
-          <div id="ai-error-box" class="hidden p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-semibold"></div>
+          <div id="ai-error-box" class="hidden p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-300 text-xs font-semibold space-y-2">
+            <p id="ai-error-text"></p>
+            <button id="btn-ai-error-config" type="button" class="hidden w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition active:scale-[0.98]">
+              🔑 Configurar API Key de Gemini
+            </button>
+          </div>
 
-          <!-- Resultado generado por la IA -->
+          <!-- Resultado generado por IA -->
           <div id="ai-result-container" class="hidden space-y-3.5">
-            <div class="flex items-center justify-between">
-              <h4 class="text-xs font-extrabold uppercase tracking-wide text-[#2D5A31] dark:text-emerald-400">Tu Plato Armado</h4>
-              <span id="ai-res-kcal" class="text-xs font-extrabold text-[#558B5B] dark:text-emerald-300">0 kcal</span>
-            </div>
-
-            <!-- Lista de ingredientes con gramos y medidas caseras -->
+            <!-- Lista de ingredientes con gramos editables -->
             <div id="ai-ingredients-list" class="space-y-2"></div>
 
-            <!-- Comparativa Totales del Plato vs Objetivo -->
-            <div class="p-3 rounded-2xl bg-[#F4F7F4] dark:bg-slate-800/80 border border-[#E1EBE2] dark:border-slate-700">
-              <p class="text-[10px] font-bold uppercase text-[#5A705D] dark:text-slate-400 mb-2">Total del Plato vs Objetivo</p>
-              <div id="ai-comparison-grid" class="grid grid-cols-4 gap-1.5 text-center text-[11px]"></div>
-            </div>
-
-            <!-- Nota práctica de la IA -->
-            <div id="ai-note-box" class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-[11px] font-medium text-amber-900 dark:text-amber-200"></div>
-
-            <!-- Refinamiento rápido manteniendo contexto -->
-            <div class="pt-2 border-t border-[#E1EBE2] dark:border-slate-800 space-y-2">
-              <label for="ai-refine-input" class="block text-[11px] font-bold text-[#5A705D] dark:text-slate-300">¿Quieres ajustar algo? (mantiene el plato actual)</label>
-              <div class="flex gap-2">
-                <input type="text" id="ai-refine-input" placeholder="Ej: No tengo aguacate, usa aceite de oliva..." class="flex-1 px-3 py-2 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-[#558B5B]" />
-                <button id="btn-ai-refine" class="px-3.5 py-2 rounded-xl bg-[#EAF4EB] dark:bg-slate-700 text-[#2D5A31] dark:text-emerald-300 text-xs font-bold hover:bg-[#D5E8D8] transition active:scale-95">
-                  Ajustar
-                </button>
+            <!-- Comparativa de totales vs meta del plato -->
+            <div class="p-3.5 rounded-2xl bg-[#F4F7F4] dark:bg-slate-800/70 border border-[#E1EBE2] dark:border-slate-700 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-extrabold text-[#2D5A31] dark:text-emerald-400">Totales del plato armado</span>
+                <span id="ai-res-kcal" class="text-xs font-extrabold text-[#233323] dark:text-white">0 kcal</span>
               </div>
+              <div id="ai-comparison-grid" class="grid grid-cols-4 gap-1.5 text-center"></div>
             </div>
 
-            <!-- Acciones finales sobre el plato generado -->
-            <div class="grid grid-cols-1 gap-2 pt-1">
-              <button id="btn-ai-apply-ingest" class="w-full py-3.5 rounded-2xl bg-[#2D5A31] hover:bg-[#234726] dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-extrabold text-xs shadow-md transition active:scale-[0.98]">
-                ✓ Marcar comida como ingerida con estos macros
+            <!-- Nota o recomendación del nutricionista IA -->
+            <p id="ai-note-box" class="text-[11px] text-[#3A523D] dark:text-slate-300 bg-[#EAF4EB]/70 dark:bg-emerald-950/30 border border-[#D2E0D4] dark:border-emerald-900/50 rounded-2xl p-3"></p>
+
+            <!-- Refinamiento rápido con contexto -->
+            <div class="flex gap-2">
+              <input type="text" id="ai-refine-input" placeholder="Ej: cambia arroz por papa, sin aceite..." class="flex-1 px-3 py-2.5 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-[#558B5B]" />
+              <button id="btn-ai-refine" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#EAF4EB] dark:bg-slate-800 hover:bg-[#D5E8D8] border border-[#C9E2CD] dark:border-slate-700 text-[#2D5A31] dark:text-emerald-300 text-xs font-bold transition active:scale-95">
+                Ajustar
               </button>
-              <button id="btn-ai-save-recipe" class="w-full py-2.5 rounded-2xl bg-[#EAF4EB] dark:bg-slate-800 text-[#2D5A31] dark:text-emerald-300 font-bold text-xs transition active:scale-[0.98]">
-                Guardar receta en esta comida
+            </div>
+
+            <!-- Acciones finales del plato IA -->
+            <div class="grid grid-cols-1 gap-2 pt-1">
+              <button id="btn-ai-apply-ingest" type="button" class="w-full py-3 rounded-2xl bg-[#2D5A31] hover:bg-[#234726] dark:bg-emerald-500 dark:hover:bg-emerald-600 text-white font-extrabold text-xs shadow-md transition active:scale-[0.98]">
+                ✓ Registrar este plato como ingerido
+              </button>
+              <button id="btn-ai-save-recipe" type="button" class="w-full py-2.5 rounded-2xl bg-[#EAF4EB] dark:bg-slate-800 text-[#2D5A31] dark:text-emerald-300 font-bold text-xs transition active:scale-[0.98]">
+                Guardar receta en este plato (sin marcar ingerido)
               </button>
             </div>
           </div>
@@ -617,8 +636,47 @@
       </div>
     </div>
 
+    <!-- =========================================================
+         MODAL 6: CONFIGURAR API KEY PERSONAL DE GEMINI (PARA GITHUB PAGES)
+    ========================================================= -->
+    <div id="modal-apikey" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl border-t sm:border border-[#E1EBE2] dark:border-slate-800 p-5 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-[#233323] dark:text-white">🔑 API Key de Gemini</h3>
+            <p class="text-[11px] text-[#5A705D] dark:text-slate-400">Se guarda solo en tu teléfono (localStorage)</p>
+          </div>
+          <button id="close-apikey-modal" class="p-2 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 text-[#5A705D]">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-[#EAF4EB] dark:bg-emerald-950/40 border border-[#C9E2CD] dark:border-emerald-800/50 text-[11px] text-[#233323] dark:text-slate-200 space-y-1">
+          <p class="font-bold text-[#2D5A31] dark:text-emerald-300">¿Cómo conseguir tu clave gratis?</p>
+          <p>1. Entra a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="underline font-bold text-[#2D5A31] dark:text-emerald-400">aistudio.google.com/apikey</a> con tu cuenta de Google.</p>
+          <p>2. Toca <b>"Create API key"</b>, cópiala y pégala aquí abajo.</p>
+        </div>
+
+        <div>
+          <label for="input-gemini-apikey" class="block text-xs font-bold text-[#233323] dark:text-slate-200 mb-1.5">Tu clave (empieza con AIza...)</label>
+          <input type="password" id="input-gemini-apikey" autocomplete="off" placeholder="Pega aquí tu API Key de Gemini" class="w-full px-3.5 py-2.5 rounded-xl bg-[#F4F7F4] dark:bg-slate-800 border border-[#CBDBCF] dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#558B5B]" />
+        </div>
+
+        <div class="flex gap-2">
+          <button id="btn-save-apikey" class="flex-1 py-3 rounded-2xl bg-[#558B5B] hover:bg-[#437048] text-white font-bold text-xs shadow-md transition active:scale-[0.98]">
+            Guardar clave
+          </button>
+          <button id="btn-clear-apikey" class="px-4 py-3 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 font-bold text-xs transition active:scale-[0.98]">
+            Borrar
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Toast de notificaciones -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#2D5A31] dark:bg-emerald-500 text-white text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-[-8px]">
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-[#2D5A31] dark:bg-emerald-500 text-white text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 translate-y-[-8px]">
       Mensaje
     </div>
   </div>
@@ -677,10 +735,20 @@
         BASE_PLAN: 'macrotrack_base_plan_v2',
         DAILY_LOGS: 'macrotrack_daily_logs_v2',
         THEME: 'macrotrack_theme_v2',
+        API_KEY: 'macrotrack_gemini_api_key_v1',
       };
 
-      function calcKcal(m) {
-        return Math.round((Number(m.proteina) || 0) * 4 + (Number(m.carbos) || 0) * 4 + (Number(m.grasas) || 0) * 9);
+      function getSavedApiKey() {
+        try {
+          return (localStorage.getItem(STORAGE_KEYS.API_KEY) || '').trim();
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function updateApiKeyDot() {
+        const dot = document.getElementById('apikey-status-dot');
+        if (dot) dot.classList.toggle('hidden', !getSavedApiKey());
       }
 
       function getLocalDateStr(date = new Date()) {
@@ -854,9 +922,49 @@
         } catch (e) {}
       });
 
+      // Gestión del modal de API Key personal (para uso fuera de Canvas, ej. GitHub Pages)
+      function openApiKeyModal() {
+        document.getElementById('input-gemini-apikey').value = getSavedApiKey();
+        document.getElementById('modal-apikey').classList.remove('hidden');
+      }
+
+      document.getElementById('btn-open-apikey').addEventListener('click', openApiKeyModal);
+      document.getElementById('btn-ai-error-config').addEventListener('click', openApiKeyModal);
+      document.getElementById('close-apikey-modal').addEventListener('click', () => {
+        document.getElementById('modal-apikey').classList.add('hidden');
+      });
+
+      document.getElementById('btn-save-apikey').addEventListener('click', () => {
+        const val = document.getElementById('input-gemini-apikey').value.trim();
+        try {
+          if (val) localStorage.setItem(STORAGE_KEYS.API_KEY, val);
+          else localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        } catch (e) {}
+        updateApiKeyDot();
+        document.getElementById('modal-apikey').classList.add('hidden');
+        showToast(val ? 'API Key guardada en tu teléfono ✓' : 'API Key eliminada');
+      });
+
+      document.getElementById('btn-clear-apikey').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEYS.API_KEY);
+        } catch (e) {}
+        document.getElementById('input-gemini-apikey').value = '';
+        updateApiKeyDot();
+        showToast('API Key borrada');
+      });
+
       /* -------------------------------------------------------
-         6. INICIALIZACIÓN DEL DÍA ACTUAL Y NAVEGACIÓN
+         6. CÁLCULOS DIARIOS Y NAVEGACIÓN ENTRE PESTAÑAS
       ------------------------------------------------------- */
+      function calcKcal(m) {
+        if (!m) return 0;
+        const p = Number(m.proteina) || 0;
+        const c = Number(m.carbos) || 0;
+        const g = Number(m.grasas) || 0;
+        return Math.round(p * 4 + c * 4 + g * 9);
+      }
+
       function buildDayFromBase(basePlan) {
         return {
           totals: deepClone(basePlan.totals),
@@ -864,7 +972,7 @@
             id: m.id,
             name: m.name,
             macros: deepClone(m.macros),
-            isBaseCustom: MACROS.some((k) => Boolean(m.locked && m.locked[k])),
+            isBaseCustom: MACROS.some((k) => m.locked && m.locked[k]),
             completed: false,
             actual: null,
             adjustedToday: false,
@@ -877,20 +985,20 @@
       }
 
       function ensureTodayState() {
-        const currentStr = getLocalDateStr();
-        state.todayStr = currentStr;
-        if (!state.dailyLogs[currentStr]) {
-          state.dailyLogs[currentStr] = buildDayFromBase(state.macrosBaseOriginales);
+        const currentToday = getLocalDateStr();
+        state.todayStr = currentToday;
+        if (!state.dailyLogs[currentToday]) {
+          state.dailyLogs[currentToday] = buildDayFromBase(state.macrosBaseOriginales);
           saveDailyLogs();
         }
-        return state.dailyLogs[currentStr];
+        return state.dailyLogs[currentToday];
       }
 
       function switchTab(tab) {
         state.activeTab = tab;
-        ['today', 'calendar', 'plan'].forEach((v) => {
-          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
-        });
+        document.getElementById('view-today').classList.toggle('hidden', tab !== 'today');
+        document.getElementById('view-calendar').classList.toggle('hidden', tab !== 'calendar');
+        document.getElementById('view-plan').classList.toggle('hidden', tab !== 'plan');
 
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           const active = btn.dataset.tab === tab;
@@ -1440,7 +1548,7 @@
          9. ASISTENTE IA ARMADOR DE PLATOS (GEMINI API)
       ------------------------------------------------------- */
       async function fetchGeminiWithBackoff(payload, retries = 3) {
-        const apiKey = ''; // Provisto automáticamente en tiempo de ejecución
+        const apiKey = getSavedApiKey() || ''; // En Canvas se inyecta automáticamente; en GitHub Pages usa tu clave guardada
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
 
         for (let attempt = 0; attempt <= retries; attempt++) {
@@ -1459,9 +1567,11 @@
                 continue;
               }
             }
-            throw new Error(`Error HTTP ${response.status}`);
+            const err = new Error(`Error HTTP ${response.status}`);
+            err.status = response.status;
+            throw err;
           } catch (err) {
-            if (attempt < retries) {
+            if ((!err.status || err.status === 429 || err.status >= 500) && attempt < retries) {
               await new Promise((r) => setTimeout(r, Math.pow(2, attempt) * 1000));
               continue;
             }
@@ -1663,7 +1773,15 @@ Recuerda: si hay varios ingredientes, ajusta porciones más pequeñas para que l
           renderAiResult(parsed, target);
         } catch (err) {
           const errBox = document.getElementById('ai-error-box');
-          errBox.textContent = 'No se pudo conectar con la IA en este momento. Verifica tu conexión e inténtalo de nuevo.';
+          const errText = document.getElementById('ai-error-text');
+          const errConfigBtn = document.getElementById('btn-ai-error-config');
+          if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
+            errText.textContent = 'Falta configurar tu API Key gratuita de Gemini (o la clave actual no es válida) para usar la IA desde tu enlace personal.';
+            errConfigBtn.classList.remove('hidden');
+          } else {
+            errText.textContent = 'No se pudo conectar con la IA en este momento. Verifica tu conexión o tu API Key e inténtalo de nuevo.';
+            errConfigBtn.classList.remove('hidden');
+          }
           errBox.classList.remove('hidden');
         } finally {
           document.getElementById('ai-loading-box').classList.add('hidden');
@@ -2044,6 +2162,7 @@ Recuerda: si hay varios ingredientes, ajusta porciones más pequeñas para que l
          11. INICIALIZACIÓN
       ------------------------------------------------------- */
       initTheme();
+      updateApiKeyDot();
       ensureTodayState();
       switchTab('today');
     })();
